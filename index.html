@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://spideysense.secret-substation.workers.dev; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#2E2A3A">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#2E2A3A">
+<meta name="robots" content="noindex">
+<meta name="description" content="SpideySense: surveys for a roster of people, with live tallies and an animated results deck.">
+<meta property="og:title" content="SpideySense">
+<meta property="og:description" content="SpideySense: surveys for a roster of people, with live tallies and an animated results deck.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="assets/icon.svg">
+<title>SpideySense</title>
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/app.css">
+<script src="config.js"></script>
+<script src="vendor/qrcode.js"></script>
+<script type="module" src="js/app.js"></script>
+</head>
+<body>
+<header class="top">
+  <div class="top-band">
+    <a class="brand" href="#/">
+      <img class="brand-icon" src="assets/icon.svg" alt="" width="32" height="32">
+      <span class="brand-name">SpideySense</span>
+    </a>
+    <nav class="top-nav" aria-label="Site">
+      <a class="btn" id="home-button" href="#/" data-view="home">Home</a>
+      <a class="btn" id="admin-button" href="#/admin" data-view="admin" hidden>Admin</a>
+      <a class="btn" id="about-button" href="#/about" data-view="about">About</a>
+    </nav>
+  </div>
+</header>
+<main id="view" tabindex="-1"></main>
+<noscript><p class="noscript">SpideySense needs JavaScript turned on.</p></noscript>
+</body>
+</html>

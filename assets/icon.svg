@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+<title>SpideySense</title>
+<rect x="2" y="2" width="60" height="60" rx="14" fill="#E03C3C"/>
+<path d="M32 2 V20" fill="none" stroke="#2E2A3A" stroke-width="2.5"/>
+<path d="M21 25 L13 16 L9 20 M19 31 L9 28 L5 34 M20 37 L10 40 L7 47 M23 42 L16 49 L15 55 M43 25 L51 16 L55 20 M45 31 L55 28 L59 34 M44 37 L54 40 L57 47 M41 42 L48 49 L49 55" fill="none" stroke="#2E2A3A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="32" cy="33" r="13" fill="#2E2A3A"/>
+<circle cx="27" cy="30" r="4.5" fill="#FFFFFF"/>
+<circle cx="37" cy="30" r="4.5" fill="#FFFFFF"/>
+<circle cx="28" cy="31" r="2.2" fill="#2E2A3A"/>
+<circle cx="38" cy="31" r="2.2" fill="#2E2A3A"/>
+</svg>

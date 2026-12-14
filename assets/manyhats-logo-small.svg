@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="32" height="32">
+<title>ManyHats Studios</title>
+<rect width="48" height="48" rx="11" fill="#1E2127"/><rect x="0.75" y="0.75" width="46.5" height="46.5" rx="10.25" fill="none" stroke="#5A6272" stroke-width="1.5"/>
+<g id="hats" transform="translate(4.8779 5.7211) scale(0.7452)"><g id="top-hat" transform="translate(34 39) rotate(10) scale(1.5) translate(-10 -18)"><path fill="#8BD450" d="M3.5 1 H16.5 L16 15.5 H4 Z M0 14.5 H20 A2 2 0 0 1 20 18.5 H0 A2 2 0 0 1 0 14.5 Z"/></g><g id="hard-hat" transform="translate(14 41) rotate(-12) scale(1.35) translate(-12 -14)"><path fill="#F2A541" d="M3 11 C3 5 7 1.5 12 1.5 C17 1.5 21 5 21 11 Z M1 11 H23 A1.5 1.5 0 0 1 23 14 H1 A1.5 1.5 0 0 1 1 11 Z"/></g><g id="wizard-hat" transform="translate(25 29) rotate(-6) scale(1.3) translate(-11 -22)"><path fill="#7B4FB0" d="M3.5 20 L10.5 2.5 Q12.2 -0.5 15.5 1.2 Q17 2 18.5 0.5 Q18.4 5.2 14 5 L18.5 20 Z M0 18.5 H22 A2 2 0 0 1 22 22.5 H0 A2 2 0 0 1 0 18.5 Z"/></g></g>
+</svg>

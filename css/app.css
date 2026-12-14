@@ -1,0 +1,958 @@
+/* The web look of the starter kit's apps: the Tk kit's STYLE.md turned into CSS. STYLE.md beside the
+   kit explains each token. Every color, font and size is a custom property on :root; the dark
+   block changes colors only, so light and dark draw the same boxes at the same sizes and a
+   switch never moves anything. Light and dark follow the system setting (no toggle).
+   test/rules.test.js holds the text colors to 4.5:1 on their surfaces in both modes, refuses
+   a color (a named one included) or a size written anywhere but these two blocks (only 0,
+   100%, 100vh and 50% may be), and wants exactly one prefers-color-scheme block. */
+
+:root {
+  color-scheme: light;
+
+  /* Surfaces and lines (colors from the Tk kit's theme.py; Windows system colors at their
+     default values) */
+  --page: #E0E0E0;            /* the window gray around the panels */
+  --panel: #F0F0F0;           /* panels, the rows' gray */
+  --field: #FFFFFF;           /* text boxes and the patch notes box */
+  /* A text box's edge, all that shows where the box is: darker than the Tk kit's #A0A0A0 to
+     keep 3:1 on the page, a panel and the box itself (WCAG 1.4.11). */
+  --field-edge: #7F7F7F;
+  --line: #A0A0A0;            /* a panel's outline */
+  --band: #2E2A3A;            /* the SpideySense charcoal: top band, panel bands, About header (both modes) */
+  --scroll-thumb: #939393;
+  --scroll-trough: #D7D7D7;   /* one shade darker than the page */
+
+  /* Text */
+  --text: #000000;
+  --muted: #636363;           /* small gray lines: the Developer label */
+  --note: #636363;            /* a note beside its control, a done item */
+  --disabled: #6D6D6D;
+  --warning: #CA0000;         /* red: a problem */
+  --info: #1A5FB4;            /* blue: a live note, a link */
+  --caution: #8A4B00;         /* amber: stands out without being an error */
+  --band-text: #FFFFFF;
+  --band-note: #D0CCDA;       /* a softer note on the charcoal (About's tagline, an unlit lamp) */
+
+  /* Controls. Light's hover and press are Windows' own button colors. */
+  --btn: #F0F0F0;
+  --btn-edge: #A0A0A0;
+  --btn-hover: #E5F1FB;
+  --btn-hover-edge: #0078D7;
+  --btn-pressed: #CCE4F7;
+  --btn-pressed-edge: #005499;
+  /* Buttons on a band keep the light look in both modes (the band is charcoal in both). */
+  --band-btn: #F0F0F0;
+  --band-btn-edge: #A0A0A0;
+  --band-btn-text: #000000;
+  --band-btn-hover: #E5F1FB;
+  --band-btn-hover-edge: #0078D7;
+  --band-btn-pressed: #CCE4F7;
+  --band-btn-pressed-edge: #005499;
+  /* "You are here": the nav button of the page that shows (and the admin tab), red in both modes. */
+  --current: #C8302F;
+  --current-text: #FFFFFF;
+  --current-hover: #A92524;
+  --current-pressed: #8E1F1E;
+  /* The main action, at most one per panel or dialog: teal in both modes. */
+  --primary: #146B78;
+  --primary-text: #FFFFFF;
+  --primary-hover: #0F5560;
+  --primary-pressed: #0B4750;
+  --primary-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+  --stripe: #E03C3C;          /* the Top band's bottom stripe (the icon's red) */
+  --stripe-width: 3px;
+  --btn-radius: 15px;         /* half of --btn-height: every .btn is a pill */
+  /* The page's two drawings (assets/page-grid.svg, page-web.svg), inked through masks. */
+  --pattern-grid: rgba(46, 42, 58, 0.08);
+  --pattern-web: rgba(46, 42, 58, 0.16);
+  --pattern-grid-size: 96px 32px;
+  --pattern-web-size: 2400px 2400px; /* the web is drawn at its own size from the top left corner: more of it shows on a bigger window, never scaled up */
+  --accent: #0078D7;          /* focus rings */
+  --check: #0078D7;           /* a ticked checkbox */
+  /* A status lamp on the charcoal (Online and Offline). The word beside it
+     says the same, and each color keeps 3:1 on the band. Unlit (waiting) it takes --band-note. */
+  --lamp-on: #7CE38B;
+  --lamp-off: #FF8A8A;
+  /* The shade over the page while a confirm is open (at --backdrop-opacity). */
+  --backdrop: #000000;
+
+  /* Fonts. Sizes are larger than the Tk kit's points: a web page is read at a browser's
+     distance, and rem follows the user's own text size setting. */
+  --font: "Segoe UI", system-ui, sans-serif;
+  --size-text: 0.9375rem;
+  --size-small: 0.8125rem;    /* notes, the Developer label */
+  --size-band-title: 1rem;    /* a panel band's title */
+  --size-app-name: 1.25rem;   /* the app's name in the top band */
+  --size-heading: 1.0625rem;  /* a heading in a panel ("Patch notes") */
+  --size-about-version: 1.75rem;
+  --size-about-tagline: 1.0625rem;
+  --line-height: 1.45;
+  --line-height-tight: 1.15;  /* a large title over a line of its own (About's version) */
+
+  /* Sizes */
+  --pad: 12px;                /* band padding, as the Tk Home Screen's */
+  --page-pad: 16px;           /* the page's sides, so phones keep a gutter */
+  --page-max: 1840px;         /* stretches across a 1920 px screen, less the sides */
+  --panel-gap: 16px;          /* between two panels */
+  --gap: 6px;                 /* between two buttons side by side */
+  --note-gap: 8px;            /* a note from its button */
+  --radius: 4px;
+  --btn-height: 30px;
+  --btn-min-width: 88px;      /* about the Tk kit's 10 characters */
+  --btn-pad-x: 12px;
+  --icon-size: 32px;          /* the app's icon in the top band */
+  --about-icon-size: 64px;
+  --logo-size: 48px;          /* the studio's logo on the Developer line */
+  --about-pad-y: 16px;
+  --about-pad-x: 22px;
+  --focus-width: 2px;
+  --focus-offset: 2px;
+  --field-pad-x: 8px;         /* a text box's text from its edge */
+  --field-basis: 16rem;       /* a text box's width before a .tools row wraps */
+  --lamp-size: 10px;
+  --field-narrow-basis: 9rem;  /* a short number box ('Up to') in a .tools row */
+  --person-name-basis: 12rem;  /* the Roster's name and email columns take the spare width, from these */
+  --person-email-basis: 16rem;
+  --person-actions-basis: 30rem; /* room for the widest row of buttons, so every row's columns line up */
+  --qr-size: 12rem;           /* the survey's QR code */
+  --survey-actions-basis: 12rem; /* the Surveys tab's Duplicate and Delete */
+  --person-tags-basis: 8rem;   /* the Admin and Owner tags: a narrow column of short values */
+  --touch-size: 44px;         /* the least height of anything tapped on the survey page: a thumb */
+  --tick-size: 24px;          /* a radio button or checkbox on the survey page */
+  --arrow-width: 28px;        /* a small arrow button; two stacked (14 + 2 + 14) are one button high */
+  --arrow-height: 14px;
+  --number-width: 2rem;       /* the number column of an orderable row */
+  --handle-width: 14px;       /* the hatched drag handle */
+  --handle-height: 22px;
+  --delete-width: 30px;       /* the red x at the end of a row */
+  --form-side-basis: 24rem;   /* a side of the question form; the two stack when the panel is narrower */
+  --chart-max: 56rem;         /* a result chart stays this wide on a big screen */
+  --choices-max: 40rem;       /* a list of options to tap stays this wide on a big screen */
+  --rating-max: 24rem;        /* the 1 to 5 row stays this wide on a big screen */
+  --name-pick-basis: 12rem;   /* a name button's least width in the survey's name list */
+  --hairline: 1px;            /* every edge: panels, buttons, boxes, the confirm */
+  --tight-gap: 2px;           /* a line close under the one it belongs to (the tagline, a list
+                                 under its heading) */
+  --list-indent: 22px;        /* a bulleted list's bullets from the left */
+  --dialog-width: 28rem;      /* a confirm: about the Tk kit's 420 px of text, plus its padding */
+  --backdrop-opacity: 0.4;
+
+  /* Charts (js/charts.js). Bars keep 3:1 on the track and the panel; the cloud's top words and
+     the text on a place badge keep 4.5:1. The top 3 are gold, silver and bronze. */
+  --bar: #1B7F8E;             /* teal */
+  --bar-track: #DADADA;       /* the empty length behind a bar */
+  --place-1: #8A6500;         /* gold, silver, bronze outside the deck: bars, badges and top cloud words. Darker than the stage's metals so each keeps 3:1 on the track and 4.5:1 on a panel */
+  --place-1-text: #FFFFFF;
+  --place-2: #636C76;
+  --place-2-text: #FFFFFF;
+  --place-3: #A5571C;
+  --place-3-text: #FFFFFF;
+  --qr-dark: #000000;
+  --qr-light: #FFFFFF;
+  --bar-grow-time: 0.4s;      /* one bar growing in; with 0.1 s between bars, 12 bars take about 1.5 s */
+  --bar-delay-step: 0.1s;
+  --bar-n: 0;                 /* a bar's turn, set by .delay-0 to .delay-11 */
+
+  /* The results deck's stage (js/deck-slides.js, views/deck.js): dark in both modes, the screen
+     of a meeting room. Text keeps 4.5:1 on it, the bars 3:1 on it and on their track. The top 3
+     take gold, silver and bronze (--stage-place-*): bars and cloud words 3:1 or better, text on
+     a badge 4.5:1. */
+  --stage: #16202C;
+  --stage-text: #FFFFFF;
+  --stage-note: #C4CFDB;      /* the question number, the average, the counter */
+  --stage-track: #2B3A4B;     /* the empty length behind a bar */
+  --stage-bar: #5C9BDB;
+  --stage-cloud-1: #8EC3FF;
+  --stage-cloud-2: #7CE38B;
+  --stage-cloud-3: #E0B3FF;
+  --stage-place-1: #FFD25E;   /* gold, silver, bronze on the stage: bars, badges and cloud words */
+  --stage-place-1-text: #000000;
+  --stage-place-2: #D5DBE3;
+  --stage-place-2-text: #000000;
+  --stage-place-3: #E0894A;
+  --stage-place-3-text: #000000;
+  --scroll-clear: 6rem;       /* scroll-padding-top: clears the frozen header with its stripe (measured, see STYLE.md) */
+  --scroll-clear-phone: 7rem; /* the same on a phone, where the nav can wrap under the name */
+  --deck-pad: 32px;           /* the stage's sides and the bottom bar's */
+  --deck-gap: 24px;           /* between a slide's parts */
+  --size-deck-title: 4.5rem;  /* the title and end slides */
+  --size-deck-summary: 2rem;
+  --size-deck-question: 2.75rem;
+  --size-deck-line: 1.75rem;  /* a top 3 line and the average */
+  --size-deck-number: 1.25rem;
+  --size-deck-badge: 1.25rem;
+  --deck-side-basis: 24rem;   /* the top 3 beside the chart, wrapping under it on a narrow screen */
+  --deck-chart-basis: 40rem;
+  --deck-chart-height: 56vh;  /* the most a chart's height takes of the screen */
+  --deck-top-delay: 1.6s;     /* the top 3 light up after the bars have grown (about 1.5 s) */
+  --deck-line-step: 0.2s;     /* between one top 3 line and the next */
+  --deck-line-time: 0.5s;
+  --deck-lift: 16px;          /* a top 3 line rises this far as it appears */
+  --deck-word-from: 0.6;      /* a cloud word grows from this share of its size */
+  --line-n: 0;                /* a top 3 line's turn, set by .line-0 to .line-11 */
+  --present-qr-size: 26rem;   /* the presenter screen's QR code */
+  --present-side-basis: 24rem;
+  --size-present-link: 2rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --page: #1F1F1F;
+    --panel: #2A2A2A;
+    --field: #3A3A3A;
+    --field-edge: #838383;   /* lighter than the Tk kit's #5C5C5C, for 3:1 on the box */
+    --line: #3D3D3D;
+    --band: #2E2A3A;
+    --scroll-thumb: #4D4D4D;
+    --scroll-trough: #171717;
+    --text: #FFFFFF;
+    --muted: #ADADAD;
+    --note: #A3A3A3;
+    --disabled: #7A7A7A;
+    --warning: #FF8A8A;
+    --info: #7FB2F0;
+    --caution: #F2B866;
+    --band-text: #FFFFFF;
+    --band-note: #D0CCDA;
+    --btn: #303030;
+    --btn-edge: #555555;
+    --btn-hover: #3F3F3F;     /* one step (0x0F) lighter, as the Tk kit's dark buttons */
+    --btn-hover-edge: #555555;
+    --btn-pressed: #212121;   /* one step darker */
+    --btn-pressed-edge: #555555;
+    --band-btn: #F0F0F0;
+    --band-btn-edge: #A0A0A0;
+    --band-btn-text: #000000;
+    --band-btn-hover: #E5F1FB;
+    --band-btn-hover-edge: #0078D7;
+    --band-btn-pressed: #CCE4F7;
+    --band-btn-pressed-edge: #005499;
+    --current: #C8302F;
+    --current-text: #FFFFFF;
+    --current-hover: #A92524;
+    --current-pressed: #8E1F1E;
+    --primary: #146B78;
+    --primary-text: #FFFFFF;
+    --primary-hover: #0F5560;
+    --primary-pressed: #0B4750;
+    --stripe: #E03C3C;
+    --pattern-grid: rgba(255, 255, 255, 0.05);
+    --pattern-web: rgba(255, 255, 255, 0.10);
+    --accent: #479EF5;
+    --check: #479EF5;
+    --lamp-on: #7CE38B;
+    --lamp-off: #FF8A8A;
+    --backdrop: #000000;
+    --bar: #3BB3C4;
+    --bar-track: #3A3A3A;
+    --place-1: #FFD25E;
+    --place-1-text: #000000;
+    --place-2: #D5DBE3;
+    --place-2-text: #000000;
+    --place-3: #E0894A;
+    --place-3-text: #000000;
+    --qr-dark: #000000;
+    --qr-light: #FFFFFF;
+    --stage: #0C1219;
+    --stage-text: #FFFFFF;
+    --stage-note: #B3BFCC;
+    --stage-track: #1B2633;
+    --stage-bar: #4F8FD0;
+    --stage-cloud-1: #8EC3FF;
+    --stage-cloud-2: #7CE38B;
+    --stage-cloud-3: #E0B3FF;
+    --stage-place-1: #FFD25E;   /* gold, silver, bronze on the stage: bars, badges and cloud words */
+    --stage-place-1-text: #000000;
+    --stage-place-2: #D5DBE3;
+    --stage-place-2-text: #000000;
+    --stage-place-3: #E0894A;
+    --stage-place-3-text: #000000;
+  }
+}
+
+/* ---------- Page ---------- */
+
+/* High contrast and print hide the page drawing (it only ever sits behind panels). */
+@media (forced-colors: active) {
+  body::before, body::after { display: none; }
+}
+@media print {
+  body::before, body::after { display: none; }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  -webkit-text-size-adjust: 100%;
+  /* One scrollbar look in both modes, only colors differ (STYLE.md, Scrollbars). */
+  scrollbar-color: var(--scroll-thumb) var(--scroll-trough);
+  scroll-padding-top: var(--scroll-clear);
+}
+@media (max-width: 660px) {
+  html { scroll-padding-top: var(--scroll-clear-phone); }
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--page);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: var(--size-text);
+  line-height: var(--line-height);
+  isolation: isolate;         /* the stacking context that keeps the two page layers above --page */
+}
+
+/* The page drawing (STYLE.md, The SpideySense theme): two fixed layers behind everything, each
+   filled with a token ink and cut to its drawing by a mask, so dark mode changes only the token.
+   Nothing people read sits straight on them: every text is on an opaque panel, band or dialog. */
+body::before,
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+}
+body::before {
+  background-color: var(--pattern-grid);
+  mask: url("../assets/page-grid.svg") left top / var(--pattern-grid-size) repeat;
+}
+body::after {
+  background-color: var(--pattern-web);
+  mask: url("../assets/page-web.svg") left top / var(--pattern-web-size) no-repeat;
+}
+
+h1, h2, h3, p { margin: 0; }
+a { color: var(--info); }
+[hidden] { display: none !important; }
+
+/* The hand pointer over everything clickable, the arrow over anything disabled. The pointer
+   list sits in :where(), which weighs nothing, so the arrow rule always wins: written plainly,
+   input[type="checkbox"] outranks :disabled and a disabled box would show the hand. */
+:where(a, button, select, summary, label.check, input[type="checkbox"], input[type="radio"], .btn, .deck-stage) { cursor: pointer; }
+:disabled, [aria-disabled="true"], label.check:has(:disabled) { cursor: default; }
+
+/* Read by screen readers, not drawn (Home's page heading). */
+.visually-hidden {
+  position: absolute;
+  width: var(--hairline);
+  height: var(--hairline);
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* A visible focus ring for keyboard users only (not on every mouse click). */
+:focus-visible { outline: var(--focus-width) solid var(--accent); outline-offset: var(--focus-offset); }
+input[type="checkbox"] { accent-color: var(--check); }
+
+/* main takes the focus on navigation (app.js) only so a screen reader starts there: no ring. */
+main:focus { outline: none; }
+
+/* The page container: as wide as a 1920 px screen allows, so long text gets the room. */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--panel-gap);
+  max-width: var(--page-max);
+  margin: 0 auto;
+  padding: var(--panel-gap) var(--page-pad);
+}
+
+.noscript { padding: var(--pad) var(--page-pad); }
+
+/* ---------- Top band: the app's icon and name, then the nav ---------- */
+
+/* Frozen at the top while the page scrolls: above page content, below the dialogs (modal
+   dialogs sit in the top layer) and below the results deck (z-index 30), which covers it. */
+.top {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+
+.top-band {
+  display: flex;
+  flex-wrap: wrap;            /* on a phone the nav goes under the name instead of off screen */
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap) var(--pad);
+  padding: var(--pad) var(--page-pad);
+  background: var(--band);
+  color: var(--band-text);
+  border-bottom: var(--stripe-width) solid var(--stripe);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: var(--note-gap);
+  min-width: 0;
+  color: var(--band-text);
+  text-decoration: none;
+}
+.brand-icon { flex: none; display: block; width: var(--icon-size); height: var(--icon-size); }
+.brand-name {
+  font-size: var(--size-app-name);
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.top-nav { display: flex; gap: var(--gap); }
+
+/* The nav button of the page that shows (app.js sets aria-current): red, "you are here". Only
+   its colors change, so the buttons never shift. */
+.top-nav .btn[aria-current="page"] {
+  background: var(--current);
+  border-color: var(--current);
+  color: var(--current-text);
+  box-shadow: var(--primary-shadow);
+}
+.top-nav .btn[aria-current="page"]:hover { background: var(--current-hover); border-color: var(--current-hover); }
+.top-nav .btn[aria-current="page"]:active { background: var(--current-pressed); border-color: var(--current-pressed); }
+
+/* On the charcoal the accent ring would be faint, so the band's own text color draws it. */
+.top-band :focus-visible { outline-color: var(--band-text); }
+.band :focus-visible, .about-head :focus-visible { outline-color: var(--band-text); }
+
+/* ---------- Buttons ---------- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--btn-height);
+  min-width: var(--btn-min-width);
+  padding: 0 var(--btn-pad-x);
+  border: var(--hairline) solid var(--btn-edge);
+  border-radius: var(--btn-radius);
+  background: var(--btn);
+  color: var(--text);
+  font: inherit;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.btn:hover { background: var(--btn-hover); border-color: var(--btn-hover-edge); }
+.btn:active { background: var(--btn-pressed); border-color: var(--btn-pressed-edge); }
+.btn:disabled { background: var(--btn); border-color: var(--btn-edge); color: var(--disabled); }
+/* The action of a confirm (Delete, Clear): red text and edge, the usual button behind them, so
+   hover and press look as on any button. */
+.btn.warning { color: var(--warning); border-color: var(--warning); }
+.btn.warning:disabled { color: var(--disabled); border-color: var(--btn-edge); }
+/* The main action (at most one per panel or dialog): teal, bold, a soft shadow. Hover and press
+   change colors only, so nothing shifts. A disabled one drops back to the plain look. */
+.btn.primary {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--primary-text);
+  font-weight: 600;
+  box-shadow: var(--primary-shadow);
+}
+.btn.primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
+.btn.primary:active { background: var(--primary-pressed); border-color: var(--primary-pressed); }
+.btn.primary:disabled { background: var(--btn); border-color: var(--btn-edge); color: var(--disabled); box-shadow: none; }
+
+/* Buttons on a charcoal band keep the light look in both modes. */
+.top-band .btn, .band .btn {
+  background: var(--band-btn);
+  border-color: var(--band-btn-edge);
+  color: var(--band-btn-text);
+}
+.top-band .btn:hover, .band .btn:hover { background: var(--band-btn-hover); border-color: var(--band-btn-hover-edge); }
+.top-band .btn:active, .band .btn:active { background: var(--band-btn-pressed); border-color: var(--band-btn-pressed-edge); }
+.top-band .btn:disabled, .band .btn:disabled { background: var(--band-btn); border-color: var(--band-btn-edge); color: var(--disabled); }
+
+/* ---------- Notes: small, gray, beside the control they belong to ---------- */
+
+/* Inline on purpose: a note sits in the row of its control and never takes a line of its own
+   that pushes the rest down (the user's rule, 2026-11-19). */
+.note { font-size: var(--size-small); color: var(--note); }
+.note.warning { color: var(--warning); }
+.note.info { color: var(--info); }
+.note.caution { color: var(--caution); }
+
+/* A row of controls; the Tk kit packs them from the right, the note just left of its button. */
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--gap) var(--note-gap);
+}
+
+/* ---------- Panels and their steel blue band ---------- */
+
+.panel {
+  background: var(--panel);
+  border: var(--hairline) solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+/* A panel's band: its title and, beside it, what is useful (a count, a state). A band never
+   just repeats the page's title. */
+.band {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--gap) var(--note-gap);
+  padding: var(--note-gap) var(--pad);
+  background: var(--band);
+  color: var(--band-text);
+}
+.band-title { font-size: var(--size-band-title); font-weight: 700; }
+.band-count { color: var(--band-text); }
+
+.panel-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pad);
+  padding: var(--pad);
+}
+
+/* ---------- The demo checklist ---------- */
+
+.check-list { margin: 0; padding: 0; list-style: none; }
+.check-item + .check-item { margin-top: var(--gap); }
+.check { display: flex; align-items: baseline; gap: var(--note-gap); }
+/* The text takes the row's spare width (wide pages give their width to text). */
+.check-text { flex: 1; min-width: 0; }
+/* A done item: italic in the note color, no line through it (as the Tk kit's ticked items). */
+.check-item.done .check-text { font-style: italic; color: var(--note); }
+
+/* ---------- About ---------- */
+
+.about-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--panel-gap);
+  padding: var(--about-pad-y) var(--about-pad-x);
+  background: var(--band);
+  color: var(--band-text);
+}
+.about-head h1 { font-size: var(--size-about-version); font-weight: 700; line-height: var(--line-height-tight); }
+.tagline { margin-top: var(--tight-gap); font-size: var(--size-about-tagline); font-style: italic; color: var(--band-note); }
+.about-icon { flex: none; display: block; width: var(--about-icon-size); height: var(--about-icon-size); }
+
+.developer { display: flex; align-items: center; gap: var(--pad); }
+.developer img { flex: none; display: block; width: var(--logo-size); height: var(--logo-size); }
+.dev-label { display: block; font-size: var(--size-small); color: var(--muted); }
+.dev-name { display: block; font-weight: 600; }
+
+.notes-title { font-size: var(--size-heading); font-weight: 700; }
+
+/* The notes run down the page in a box of their own color, no inner scrollbar. */
+.notes {
+  padding: var(--gap) var(--pad) var(--pad);
+  border: var(--hairline) solid var(--field-edge);
+  border-radius: var(--radius);
+  background: var(--field);
+}
+.notes h3 { margin-top: var(--note-gap); font-size: var(--size-text); font-weight: 700; }
+.notes-heading { margin-top: var(--gap); font-weight: 600; }
+.notes ul { margin: var(--tight-gap) 0 0; padding-left: var(--list-indent); }
+
+/* ---------- Text boxes ---------- */
+
+/* A one-line text box, as tall as a button so a row of box, note and button lines up. In a
+   .tools row it takes the spare width (wide pages give their width to text). */
+.field {
+  min-height: var(--btn-height);
+  padding: 0 var(--field-pad-x);
+  border: var(--hairline) solid var(--field-edge);
+  border-radius: var(--radius);
+  background: var(--field);
+  color: var(--text);
+  font: inherit;
+}
+.field::placeholder { color: var(--note); opacity: 1; }
+.tools .field { flex: 1 1 var(--field-basis); min-width: 0; }
+
+/* ---------- A status lamp in a band ---------- */
+
+/* Pushed to the band's right end: a small round lamp and its word (Online, Offline). */
+.band-state { display: inline-flex; align-items: center; gap: var(--gap); margin-left: auto; }
+.lamp {
+  flex: none;
+  display: inline-block;
+  width: var(--lamp-size);
+  height: var(--lamp-size);
+  border-radius: 50%;
+  background: var(--band-note);
+}
+.lamp.on { background: var(--lamp-on); }
+.lamp.off { background: var(--lamp-off); }
+
+/* ---------- A list of rows with a date ---------- */
+
+.row-list { margin: 0; padding: 0; list-style: none; }
+.row-list li { display: flex; align-items: baseline; gap: var(--pad); }
+.row-list li + li { margin-top: var(--gap); }
+/* The text takes the spare width and wraps; the date stays a narrow column (MM/DD/YY). */
+.row-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.row-date { flex: none; font-size: var(--size-small); color: var(--muted); font-variant-numeric: tabular-nums; }
+/* A list of names with a short value (Who has answered, Answers by person): the name is a narrow
+   column, so on a wide screen the value sits beside it, not at the far right. */
+.row-list.names .row-text { flex: 0 1 var(--person-name-basis); }
+.row-list.names .by-person-answer { flex: 1 1 var(--person-email-basis); min-width: 0; }
+
+/* ---------- Admin: the tab bar and the Roster ---------- */
+
+.tabs { display: flex; flex-wrap: wrap; gap: var(--gap); }
+/* The tab that shows is teal (the panel's one filled button): red is only for the nav's "you are
+   here" on the band and for "careful", never a filled red button inside a panel. Colors only. */
+.tabs .btn[aria-current="true"] {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--primary-text);
+  box-shadow: var(--primary-shadow);
+}
+.tabs .btn[aria-current="true"]:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
+.tabs .btn[aria-current="true"]:active { background: var(--primary-pressed); border-color: var(--primary-pressed); }
+/* A tab's content: panels in a column, as .page keeps them. */
+.stack { display: flex; flex-direction: column; gap: var(--panel-gap); }
+.area { display: block; width: 100%; padding: var(--field-pad-x); resize: vertical; }
+
+.bulk summary { font-weight: 600; }
+.bulk-body { display: flex; flex-direction: column; gap: var(--pad); margin-top: var(--gap); }
+.refused { margin: var(--tight-gap) 0 0; padding-left: var(--list-indent); }
+
+.people { margin: 0; padding: 0; list-style: none; }
+.person,
+.bank-question {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gap) var(--pad);
+  padding: var(--gap) 0;
+  border-top: var(--hairline) solid var(--line);
+}
+/* Names and emails take the spare width; the tags stay narrow. */
+.person-name { flex: 1 1 var(--person-name-basis); min-width: 0; font-weight: 600; overflow-wrap: anywhere; }
+.person-email { flex: 2 1 var(--person-email-basis); min-width: 0; color: var(--muted); overflow-wrap: anywhere; }
+.person-tags { flex: none; display: flex; gap: var(--gap); width: var(--person-tags-basis); }
+.person-actions { flex: none; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--gap); width: var(--person-actions-basis); max-width: 100%; }
+.person-edit { flex: 1 0 100%; }
+
+/* ---------- Admin: the Question banks tab and the question form ---------- */
+
+.bank-questions { margin: 0; padding: 0; list-style: none; }
+.row-editor { flex: 1 0 100%; padding: var(--pad); border: var(--hairline) solid var(--line); border-radius: var(--radius); }
+/* A question in a list: the type tag, the text (takes the spare width) and the option count. */
+.summary { flex: 1 1 var(--person-name-basis); min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--gap) var(--note-gap); }
+.summary-text { flex: 1 1 var(--person-email-basis); min-width: 0; font-weight: 600; overflow-wrap: anywhere; }
+.summary-detail { font-size: var(--size-small); color: var(--muted); }
+.summary .tag { white-space: nowrap; }
+
+.question-form { display: flex; flex-direction: column; gap: var(--pad); }
+.options, .stack-tight { display: flex; flex-direction: column; gap: var(--gap); }
+.option-row { display: flex; align-items: center; gap: var(--gap); }
+.option-row .field { flex: 1 1 0; min-width: 0; }
+.form-sides { display: flex; flex-wrap: wrap; gap: var(--pad) var(--panel-gap); }
+.form-left, .form-right { flex: 1 1 var(--form-side-basis); min-width: 0; display: flex; flex-direction: column; gap: var(--pad); }
+/* Orderable rows (a bank's questions, the editor's answer choices): a number, two small arrows
+   stacked in one button-high cell, a hatched drag handle; a red x at the end. */
+.row-start { flex: none; display: flex; align-items: center; gap: var(--gap); }
+.row-number { min-width: var(--number-width); text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
+.arrows { display: flex; flex-direction: column; gap: var(--tight-gap); }
+.arrow-btn, .delete-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: var(--hairline) solid var(--btn-edge);
+  border-radius: var(--radius);
+  background: var(--btn);
+  color: var(--text);
+  font: inherit;
+}
+.arrow-btn { width: var(--arrow-width); height: var(--arrow-height); }
+.arrow-art { fill: currentcolor; }
+.delete-btn { flex: none; width: var(--delete-width); height: var(--btn-height); font-size: var(--size-heading); font-weight: 700; color: var(--warning); }
+.arrow-btn:hover, .delete-btn:hover { background: var(--btn-hover); border-color: var(--btn-hover-edge); }
+.arrow-btn:active, .delete-btn:active { background: var(--btn-pressed); border-color: var(--btn-pressed-edge); }
+.arrow-btn:disabled { background: var(--btn); border-color: var(--btn-edge); color: var(--disabled); }
+.drag-handle { display: block; cursor: grab; }
+.handle-art { display: block; width: var(--handle-width); height: var(--handle-height); }
+.handle-box, .handle-hatch { fill: none; stroke: var(--note); }
+.row-actions { flex: none; display: flex; gap: var(--gap); }
+.tools .field.field-narrow { flex: 0 1 var(--field-narrow-basis); }
+.tag {
+  padding: 0 var(--note-gap);
+  border: var(--hairline) solid var(--line);
+  border-radius: var(--radius);
+  font-size: var(--size-small);
+  color: var(--note);
+}
+
+/* The one-time code in its dialog: easy to read out and to select. */
+.setup-code { font-size: var(--size-about-version); font-weight: 700; user-select: all; overflow-wrap: anywhere; }
+
+/* ---------- Confirm: asking before anything that cannot be undone (js/confirm.js) ---------- */
+
+/* A modal dialog drawn as a panel: the question in its band, what will happen under it, then
+   the action and Cancel at the bottom right. Phones keep the page's gutter around it. */
+.confirm {
+  width: var(--dialog-width);
+  max-width: calc(100% - var(--page-pad) - var(--page-pad));
+  padding: 0;
+  border: var(--hairline) solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+  color: var(--text);
+}
+.confirm::backdrop { background: var(--backdrop); opacity: var(--backdrop-opacity); }
+
+/* ---------- Charts: bars and the word cloud (js/charts.js) ---------- */
+
+.chart { display: block; width: 100%; height: auto; }
+.chart text { font-family: var(--font); fill: var(--text); }
+.chart .empty { fill: var(--note); }
+.track { fill: var(--bar-track); }
+.bar { fill: var(--bar); }
+.bar.place-1 { fill: var(--place-1); }
+.bar.place-2 { fill: var(--place-2); }
+.bar.place-3 { fill: var(--place-3); }
+.badge.place-1 { fill: var(--place-1); }
+.badge.place-2 { fill: var(--place-2); }
+.badge.place-3 { fill: var(--place-3); }
+.chart .badge-text { font-weight: 700; }
+.chart .badge-text.place-1 { fill: var(--place-1-text); }
+.chart .badge-text.place-2 { fill: var(--place-2-text); }
+.chart .badge-text.place-3 { fill: var(--place-3-text); }
+.chart .bar-value { font-variant-numeric: tabular-nums; }
+.chart .cloud-word { fill: var(--text); }
+.chart .cloud-word.top { font-weight: 700; }
+.chart .cloud-word.place-1 { fill: var(--place-1); }
+.chart .cloud-word.place-2 { fill: var(--place-2); }
+.chart .cloud-word.place-3 { fill: var(--place-3); }
+
+/* Each bar's turn: delay-N waits N steps. The grow class is on the chart only when it animates. */
+.delay-0 { --bar-n: 0; }
+.delay-1 { --bar-n: 1; }
+.delay-2 { --bar-n: 2; }
+.delay-3 { --bar-n: 3; }
+.delay-4 { --bar-n: 4; }
+.delay-5 { --bar-n: 5; }
+.delay-6 { --bar-n: 6; }
+.delay-7 { --bar-n: 7; }
+.delay-8 { --bar-n: 8; }
+.delay-9 { --bar-n: 9; }
+.delay-10 { --bar-n: 10; }
+.delay-11 { --bar-n: 11; }
+
+@keyframes bar-grow {
+  from { transform: scaleX(0); }
+  to { transform: none; }
+}
+@keyframes word-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.grow .bar {
+  transform-box: fill-box;
+  transform-origin: 0 50%;
+  animation: bar-grow var(--bar-grow-time) ease-out both;
+  animation-delay: calc(var(--bar-delay-step) * var(--bar-n));
+}
+.grow .cloud-word {
+  animation: word-in var(--bar-grow-time) ease-out both;
+  animation-delay: calc(var(--bar-delay-step) * var(--bar-n));
+}
+
+/* Nothing moves for people who ask for less motion: everything shows at once. */
+@media (prefers-reduced-motion: reduce) {
+  .grow .bar, .grow .cloud-word { animation: none; }
+}
+
+/* ---------- Admin: the Surveys tab and a survey's page ---------- */
+
+.survey-list, .audience-list, .bank-pick { margin: 0; padding: 0; list-style: none; }
+.survey-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gap) var(--pad);
+  padding: var(--gap) 0;
+  border-top: var(--hairline) solid var(--line);
+}
+.survey-title { flex: 1 1 var(--person-name-basis); min-width: 0; font-weight: 600; overflow-wrap: anywhere; }
+.survey-answered { flex: none; font-size: var(--size-small); color: var(--muted); font-variant-numeric: tabular-nums; }
+.survey-actions { flex: none; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--gap); width: var(--survey-actions-basis); max-width: 100%; }
+.back-row { justify-content: flex-start; }
+.audience-list li { padding: var(--tight-gap) 0; }
+.audience-name { font-weight: 600; overflow-wrap: anywhere; }
+.bank-pick-row + .bank-pick-row { margin-top: var(--gap); }
+textarea.field { height: auto; padding: var(--field-pad-x); resize: vertical; }
+
+/* The QR code stays black on white in both modes, so a phone can read it. */
+.qr-box { display: flex; }
+.qr { width: var(--qr-size); height: var(--qr-size); }
+.qr .qr-light { fill: var(--qr-light); }
+.qr .qr-dark { fill: var(--qr-dark); }
+
+.results { display: flex; flex-direction: column; gap: var(--pad); }
+.result { display: flex; flex-direction: column; gap: var(--gap); padding-top: var(--gap); border-top: var(--hairline) solid var(--line); }
+.result-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--gap) var(--note-gap); }
+.result-title { font-size: var(--size-heading); font-weight: 700; flex: 1 1 var(--person-email-basis); overflow-wrap: anywhere; }
+.by-person summary { font-weight: 600; }
+.by-person-answer { font-weight: 600; overflow-wrap: anywhere; }
+
+/* ---------- The survey page (answering): large controls for a thumb ---------- */
+
+.answering { font-weight: 600; overflow-wrap: anywhere; }
+.question-text { font-size: var(--size-heading); font-weight: 700; overflow-wrap: anywhere; }
+.name-list { display: flex; flex-wrap: wrap; gap: var(--gap); }
+.name-pick { flex: 1 1 var(--name-pick-basis); min-height: var(--touch-size); white-space: normal; overflow-wrap: anywhere; }
+.page .panel .tools .btn:not(.name-pick) { min-height: var(--touch-size); }
+.answer .field { min-height: var(--touch-size); }
+
+.answer-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--gap) var(--note-gap); }
+.choices { display: flex; flex-direction: column; gap: var(--gap); flex: 1 1 var(--person-email-basis); min-width: 0; max-width: var(--choices-max); }
+.choice { align-items: center; min-height: var(--touch-size); padding: 0 var(--note-gap); border: var(--hairline) solid var(--field-edge); border-radius: var(--radius); background: var(--field); }
+.choice-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.choice input, .rating-pick input { flex: none; width: var(--tick-size); height: var(--tick-size); margin: 0; accent-color: var(--check); }
+input[type="radio"] { accent-color: var(--check); }
+
+.rating { display: flex; flex-direction: column; gap: var(--gap); max-width: var(--rating-max); }
+.rating-picks { display: flex; gap: var(--gap); }
+.rating-pick { flex: 1 1 0; }
+.rating-ends { display: flex; justify-content: space-between; gap: var(--note-gap); }
+.rating-pick { flex-direction: column; align-items: center; justify-content: center; gap: var(--tight-gap); min-width: var(--touch-size); min-height: var(--touch-size); padding: var(--tight-gap) var(--gap); border: var(--hairline) solid var(--field-edge); border-radius: var(--radius); background: var(--field); font-weight: 600; }
+.result .chart { max-width: var(--chart-max); }
+
+/* ---------- The presenter screen (js/views/present.js) ---------- */
+
+.present-body { display: flex; flex-wrap: wrap; align-items: center; gap: var(--panel-gap); }
+.present-qr .qr { width: var(--present-qr-size); max-width: 100%; height: auto; }
+.present-side { flex: 1 1 var(--present-side-basis); min-width: 0; display: flex; flex-direction: column; gap: var(--pad); }
+.present-link { font-size: var(--size-present-link); font-weight: 700; overflow-wrap: anywhere; user-select: all; }
+
+/* ---------- The results deck (js/views/deck.js, js/deck-slides.js) ---------- */
+
+/* The deck covers the whole screen: the stage, then a bar with the controls at the bottom right. */
+/* inset 0, not a 100vh height: on a phone 100vh runs under the browser's toolbar and hides the bar. */
+.deck {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  background: var(--stage);
+  color: var(--stage-text);
+}
+.deck-stage { flex: 1; min-height: 0; display: flex; padding: var(--deck-pad); overflow: auto; }
+.deck-slide { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: var(--deck-gap); }
+.deck-title-slide, .deck-end-slide { display: flex; flex-direction: column; align-items: center; gap: var(--deck-gap); text-align: center; }
+.deck-title { font-size: var(--size-deck-title); font-weight: 700; line-height: var(--line-height-tight); overflow-wrap: anywhere; }
+.deck-summary { font-size: var(--size-deck-summary); }
+.deck-closed { font-size: var(--size-deck-line); color: var(--stage-note); }
+.deck-head { display: flex; flex-direction: column; gap: var(--gap); }
+.deck-number { font-size: var(--size-deck-number); font-weight: 600; color: var(--stage-note); }
+.deck-question { font-size: var(--size-deck-question); font-weight: 700; line-height: var(--line-height-tight); overflow-wrap: anywhere; }
+.deck-empty { font-size: var(--size-deck-question); color: var(--stage-note); }
+.deck-body { display: flex; flex-wrap: wrap; align-items: center; gap: var(--deck-gap); }
+.deck-side { flex: 1 1 var(--deck-side-basis); min-width: 0; display: flex; flex-direction: column; gap: var(--pad); }
+.deck-chart { flex: 2 1 var(--deck-chart-basis); min-width: 0; }
+.deck-chart .chart { max-height: var(--deck-chart-height); }
+.deck-top { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: var(--pad); }
+.deck-line { display: flex; align-items: baseline; gap: var(--note-gap); font-size: var(--size-deck-line); }
+.deck-label { flex: 1; min-width: 0; font-weight: 600; overflow-wrap: anywhere; }
+.deck-value { font-weight: 700; font-variant-numeric: tabular-nums; }
+.deck-average { font-size: var(--size-deck-line); color: var(--stage-note); }
+.deck-badge { padding: 0 var(--note-gap); border-radius: var(--radius); font-size: var(--size-deck-badge); font-weight: 700; }
+.deck-badge.place-1 { background: var(--stage-place-1); color: var(--stage-place-1-text); }
+.deck-badge.place-2 { background: var(--stage-place-2); color: var(--stage-place-2-text); }
+.deck-badge.place-3 { background: var(--stage-place-3); color: var(--stage-place-3-text); }
+
+.deck-bar { flex: none; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--gap) var(--pad); padding: var(--pad) var(--deck-pad); }
+.deck-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--gap) var(--note-gap); }
+.deck-switch { display: flex; gap: var(--gap); }
+.deck-switch .btn { min-width: 0; }
+.deck-switch .btn[aria-pressed="true"] { background: var(--current); border-color: var(--current); color: var(--current-text); }
+.deck-switch .btn[aria-pressed="true"]:hover { background: var(--current-hover); border-color: var(--current-hover); }
+.deck-counter { min-width: var(--btn-min-width); text-align: right; color: var(--stage-note); font-variant-numeric: tabular-nums; }
+
+/* The charts on the stage take the stage's colors. */
+.deck .chart text { fill: var(--stage-text); }
+.deck .track { fill: var(--stage-track); }
+.deck .bar { fill: var(--stage-bar); }
+.deck .bar.place-1 { fill: var(--stage-place-1); }
+.deck .chart .badge.place-1 { fill: var(--stage-place-1); }
+.deck .chart .badge-text.place-1 { fill: var(--stage-place-1-text); }
+.deck .bar.place-2 { fill: var(--stage-place-2); }
+.deck .chart .badge.place-2 { fill: var(--stage-place-2); }
+.deck .chart .badge-text.place-2 { fill: var(--stage-place-2-text); }
+.deck .bar.place-3 { fill: var(--stage-place-3); }
+.deck .chart .badge.place-3 { fill: var(--stage-place-3); }
+.deck .chart .badge-text.place-3 { fill: var(--stage-place-3-text); }
+.deck .chart .cloud-word.c1 { fill: var(--stage-cloud-1); }
+.deck .chart .cloud-word.c2 { fill: var(--stage-cloud-2); }
+.deck .chart .cloud-word.c3 { fill: var(--stage-cloud-3); }
+.deck .chart .cloud-word.place-1 { fill: var(--stage-place-1); }
+.deck .chart .cloud-word.place-2 { fill: var(--stage-place-2); }
+.deck .chart .cloud-word.place-3 { fill: var(--stage-place-3); }
+
+/* A top 3 line's turn. */
+.line-0 { --line-n: 0; }
+.line-1 { --line-n: 1; }
+.line-2 { --line-n: 2; }
+.line-3 { --line-n: 3; }
+.line-4 { --line-n: 4; }
+.line-5 { --line-n: 5; }
+.line-6 { --line-n: 6; }
+.line-7 { --line-n: 7; }
+.line-8 { --line-n: 8; }
+.line-9 { --line-n: 9; }
+.line-10 { --line-n: 10; }
+.line-11 { --line-n: 11; }
+
+/* Each slide shows in its finished state by itself; the play class (removed and added each time a
+   slide is shown) adds the show: the bars grow, the top 3 light up and their badges pop in after
+   them, the cloud's words fade and grow into place, the top 3 lines rise one after another. */
+@keyframes deck-lift {
+  from { opacity: 0; transform: translateY(var(--deck-lift)); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes deck-pop {
+  from { opacity: 0; transform: scale(var(--deck-word-from)); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes deck-light {
+  from { fill: var(--stage-bar); } /* ends on the bar's own place color */
+}
+.deck-slide.play .deck-line {
+  animation: deck-lift var(--deck-line-time) ease-out both;
+  animation-delay: calc(var(--deck-top-delay) + var(--deck-line-step) * var(--line-n));
+}
+.deck-slide.play .grow .bar.top {
+  animation: bar-grow var(--bar-grow-time) ease-out both, deck-light var(--deck-line-time) ease-out both;
+  animation-delay: calc(var(--bar-delay-step) * var(--bar-n)), var(--deck-top-delay);
+}
+.deck-slide.play .grow .badge,
+.deck-slide.play .grow .badge-text {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: deck-pop var(--deck-line-time) ease-out both;
+  animation-delay: var(--deck-top-delay);
+}
+.deck-slide.play .grow .cloud-word {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: deck-pop var(--bar-grow-time) ease-out both;
+  animation-delay: calc(var(--bar-delay-step) * var(--bar-n));
+}
+
+/* Nothing moves for people who ask for less motion: every slide shows at once. */
+@media (prefers-reduced-motion: reduce) {
+  .deck-slide.play .deck-line,
+  .deck-slide.play .grow .bar.top,
+  .deck-slide.play .grow .badge,
+  .deck-slide.play .grow .badge-text,
+  .deck-slide.play .grow .cloud-word { animation: none; }
+}
