@@ -1,8 +1,10 @@
 // The Surveys tab (spec 6.3): New survey (a title and a bank to start from, or Empty), and the
 // list newest first with its state, date and "12 of 30 answered". A row opens the survey's page
 // (#/admin/survey/<id>); Duplicate and Delete sit on the row. Deleting a survey that has answers
-// asks for its title typed.
-import { h, fill, plural, panel, btn, noteBox } from '../dom.js';
+// asks for its title typed. The two panels sit side by side (0.2 spec 8.2, STYLE.md Panels side by
+// side): New survey narrow at the left, Surveys wide at the right; on a narrow window the list
+// wraps under New survey.
+import { h, fill, plural, panel, sideBySide, btn, noteBox } from '../dom.js';
 import { request } from '../api.js';
 import { confirmAction } from '../confirm.js';
 import { TITLE_MAX } from '../limits.js';
@@ -16,7 +18,6 @@ export function renderSurveysTab(container) {
   const count = h('span', { class: 'band-count', 'aria-live': 'polite' }, 'Loading...');
   const { el: notice, say } = noteBox('surveys-notice');
   const listBox = h('div', {});
-
 
   // ----- New survey -----
 
@@ -100,11 +101,11 @@ export function renderSurveysTab(container) {
       : h('p', { class: 'note' }, 'No surveys yet.'));
   }
 
-  fill(container,
-    panel('New survey', {},
-      h('form', { class: 'tools', onSubmit: create }, titleBox, bankBox, notice,
-        h('button', { class: 'btn primary', type: 'submit' }, 'Create'))),
-    panel('Surveys', { count }, listBox));
+  const newPanel = panel('New survey', {},
+    h('form', { class: 'tools', onSubmit: create }, titleBox, bankBox, notice,
+      h('button', { class: 'btn primary', type: 'submit' }, 'Create')));
+  const listPanel = panel('Surveys', { count }, listBox);
+  fill(container, sideBySide('surveys-row', newPanel, listPanel));
   draw();
   load();
   request('GET', '/api/banks', undefined, { auth: 'admin' }).then((res) => {

@@ -53,6 +53,15 @@ export function panel(title, { tag = 'h2', hint, count } = {}, ...body) {
     h('div', { class: 'panel-body' }, body));
 }
 
+// Two panels side by side (STYLE.md, Panels side by side): the narrow one (short values) first,
+// then the wide one (longer text), in a row that also has the class `name`. The row wraps the wide
+// one under the narrow one when the window is too narrow for both, which is the phone layout.
+export function sideBySide(name, narrow, wide) {
+  narrow.classList.add('panel-narrow');
+  wide.classList.add('panel-wide');
+  return h('div', { class: `panel-row ${name}` }, narrow, wide);
+}
+
 // A plain button; `extra` adds attributes (disabled, aria-describedby, ...).
 export const btn = (label, onClick, extra = {}) => h('button', { class: 'btn', type: 'button', onClick, ...extra }, label);
 

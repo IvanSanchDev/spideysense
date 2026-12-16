@@ -116,6 +116,20 @@
   --person-actions-basis: 30rem; /* room for the widest row of buttons, so every row's columns line up */
   --qr-size: 12rem;           /* the survey's QR code */
   --survey-actions-basis: 12rem; /* the Surveys tab's Duplicate and Delete */
+  /* A survey's page (0.2 spec 8.1): two panels side by side grow from these and wrap one under the
+     other when the window is narrower than both. Settings and Audience hold short values, so they
+     are the narrow ones; Questions and Invite hold longer text. */
+  --survey-settings-basis: 44rem;
+  --survey-questions-basis: 45rem;
+  --survey-audience-basis: 28rem;
+  --survey-invite-basis: 48rem;
+  /* The Surveys tab (0.2 spec 8.2): New survey (a title and a bank) narrow, the list wide. */
+  --surveys-new-basis: 26rem;
+  --surveys-list-basis: 48rem;
+  --survey-text-basis: 24rem;    /* the Survey Name and Survey Intro boxes: narrow, so the other settings fit beside them */
+  --survey-controls-basis: 16rem; /* the Settings column beside those boxes (Anonymous, Show votes as, the state buttons) */
+  --field-label-width: 6rem;     /* a label at the left of its box ("Survey Name:"), so the boxes under each other line up */
+  --name-min-width: 5rem;        /* the least a name takes in the Audience list before the row's button wraps under it */
   --person-tags-basis: 8rem;   /* the Admin and Owner tags: a narrow column of short values */
   --touch-size: 44px;         /* the least height of anything tapped on the survey page: a thumb */
   --tick-size: 24px;          /* a radio button or checkbox on the survey page */
@@ -126,6 +140,18 @@
   --handle-height: 22px;
   --delete-width: 30px;       /* the red x at the end of a row */
   --form-side-basis: 24rem;   /* a side of the question form; the two stack when the panel is narrower */
+  --thumb-size: 2.5rem;       /* a question's picture as a small square at the start of its row */
+  --image-preview-size: 4rem; /* the picture in the question form's Image row */
+  --question-image-height: 20rem; /* the most a question's picture takes on the answer page */
+  --question-image-basis: 28rem; /* its column there, at the left of the question */
+  --question-main-basis: 20rem;  /* the question and its answer beside it; under both, they wrap below the picture */
+  --person-pick-max: 24rem;   /* a Pick a person drop-down stays this wide on a big screen */
+  --result-thumb-size: 3rem;  /* a question's picture beside it in the results */
+  --swatch-width: 4rem;       /* a background's swatch in the Settings panel */
+  --swatch-height: 2.5rem;
+  --swatch-edge: 2px;         /* its edge, --accent on the chosen one */
+  --image-dialog-max-width: 90vw;  /* a picture opened full size never grows past these */
+  --image-dialog-max-height: 85dvh; /* dvh: the screen's height that shows, so a phone's toolbars never hide Close */
   --chart-max: 56rem;         /* a result chart stays this wide on a big screen */
   --choices-max: 40rem;       /* a list of options to tap stays this wide on a big screen */
   --rating-max: 24rem;        /* the 1 to 5 row stays this wide on a big screen */
@@ -171,6 +197,12 @@
   --stage-place-2-text: #000000;
   --stage-place-3: #E0894A;
   --stage-place-3-text: #000000;
+  /* The stage over a survey background (spec 5.2): a wash dark enough that the deck's text keeps
+     4.5:1 over the lightest picture; without a background, the page's grid and web drawn faintly
+     on the stage. Translucent inks, the same in both modes (the stage is dark in both). */
+  --deck-wash: rgba(12, 18, 25, 0.88);
+  --deck-pattern-grid: rgba(255, 255, 255, 0.05);
+  --deck-pattern-web: rgba(255, 255, 255, 0.10);
   --scroll-clear: 6rem;       /* scroll-padding-top: clears the frozen header with its stripe (measured, see STYLE.md) */
   --scroll-clear-phone: 7rem; /* the same on a phone, where the nav can wrap under the name */
   --deck-pad: 32px;           /* the stage's sides and the bottom bar's */
@@ -184,6 +216,7 @@
   --deck-side-basis: 24rem;   /* the top 3 beside the chart, wrapping under it on a narrow screen */
   --deck-chart-basis: 40rem;
   --deck-chart-height: 56vh;  /* the most a chart's height takes of the screen */
+  --deck-image-height: 40vh;  /* the most a question's picture takes, atop the slide's left column */
   --deck-top-delay: 1.6s;     /* the top 3 light up after the bars have grown (about 1.5 s) */
   --deck-line-step: 0.2s;     /* between one top 3 line and the next */
   --deck-line-time: 0.5s;
@@ -268,17 +301,21 @@
     --stage-place-2-text: #000000;
     --stage-place-3: #E0894A;
     --stage-place-3-text: #000000;
+    --deck-wash: rgba(12, 18, 25, 0.88);
+    --deck-pattern-grid: rgba(255, 255, 255, 0.05);
+    --deck-pattern-web: rgba(255, 255, 255, 0.10);
   }
 }
 
 /* ---------- Page ---------- */
 
-/* High contrast and print hide the page drawing (it only ever sits behind panels). */
+/* High contrast and print hide the page drawing, a survey's background and the deck's faint
+   motif (they only ever sit behind panels and text). */
 @media (forced-colors: active) {
-  body::before, body::after { display: none; }
+  body::before, body::after, .backdrop, .deck::before, .deck::after { display: none; }
 }
 @media print {
-  body::before, body::after { display: none; }
+  body::before, body::after, .backdrop, .deck::before, .deck::after { display: none; }
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -324,6 +361,20 @@ body::after {
   mask: url("../assets/page-web.svg") left top / var(--pattern-web-size) no-repeat;
 }
 
+/* A survey's background (js/backgrounds.js, spec 5.2): the picture fixed to the window behind
+   everything, cut to fill it, in place of the page drawing. The panels on it stay opaque. On the
+   deck it sits in the deck's own layers, under the wash (see The results deck). */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: -1;
+  pointer-events: none;
+}
+body:has(.backdrop)::before, body:has(.backdrop)::after { display: none; }
+
 h1, h2, h3, p { margin: 0; }
 a { color: var(--info); }
 [hidden] { display: none !important; }
@@ -331,7 +382,7 @@ a { color: var(--info); }
 /* The hand pointer over everything clickable, the arrow over anything disabled. The pointer
    list sits in :where(), which weighs nothing, so the arrow rule always wins: written plainly,
    input[type="checkbox"] outranks :disabled and a disabled box would show the hand. */
-:where(a, button, select, summary, label.check, input[type="checkbox"], input[type="radio"], .btn, .deck-stage) { cursor: pointer; }
+:where(a, button, select, summary, label.check, label.swatch, input[type="checkbox"], input[type="radio"], .btn, .deck-stage) { cursor: pointer; }
 :disabled, [aria-disabled="true"], label.check:has(:disabled) { cursor: default; }
 
 /* Read by screen readers, not drawn (Home's page heading). */
@@ -596,7 +647,7 @@ main:focus { outline: none; }
 /* The text takes the spare width and wraps; the date stays a narrow column (MM/DD/YY). */
 .row-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .row-date { flex: none; font-size: var(--size-small); color: var(--muted); font-variant-numeric: tabular-nums; }
-/* A list of names with a short value (Who has answered, Answers by person): the name is a narrow
+/* A list of names with a short value (the Audience list, Answers by person): the name is a narrow
    column, so on a wide screen the value sits beside it, not at the far right. */
 .row-list.names .row-text { flex: 0 1 var(--person-name-basis); }
 .row-list.names .by-person-answer { flex: 1 1 var(--person-email-basis); min-width: 0; }
@@ -682,6 +733,74 @@ main:focus { outline: none; }
 .handle-box, .handle-hatch { fill: none; stroke: var(--note); }
 .row-actions { flex: none; display: flex; gap: var(--gap); }
 .tools .field.field-narrow { flex: 0 1 var(--field-narrow-basis); }
+
+/* ---------- Pictures on questions (js/pictures.js, js/image-picker.js) ---------- */
+
+/* A question's picture as a small square at the start of its row (bank and survey lists, Add from
+   bank), cut to fill the square. */
+.thumb {
+  flex: none;
+  display: block;
+  width: var(--thumb-size);
+  height: var(--thumb-size);
+  object-fit: cover;
+  border: var(--hairline) solid var(--line);
+  border-radius: var(--radius);
+}
+.summary .thumb { align-self: center; }
+/* The question form's Image row: the label at the left; the picture, its note and the buttons
+   packed to the right. The picture shows whole there, on the box color. */
+.image-label { margin-right: auto; }
+.image-picker .thumb { width: var(--image-preview-size); height: var(--image-preview-size); object-fit: contain; background: var(--field); }
+/* The Settings panel's Background row (js/survey-background.js), under both columns: the label
+   lined up with the other boxes' labels, then the swatches (each a radio, hidden, in a label: its
+   picture cut to fill, its name under it; the chosen one has the accent edge and a bold name), the
+   row's note, and the upload picker at the row's right end, wrapping under when narrow. */
+.background-row .image-picker { margin-left: auto; }
+.swatches { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--gap) var(--note-gap); }
+.swatch {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--tight-gap);
+  width: var(--swatch-width);
+  font-size: var(--size-small);
+  text-align: center;
+}
+.swatch-picture {
+  display: block;
+  width: var(--swatch-width);
+  height: var(--swatch-height);
+  object-fit: cover;
+  border: var(--swatch-edge) solid var(--line);
+  border-radius: var(--radius);
+  background: var(--field);
+}
+.swatch-none { background: var(--page); }
+.swatch:has(:checked) .swatch-picture { border-color: var(--accent); }
+.swatch:has(:checked) .swatch-label { font-weight: 700; }
+.swatch:has(:focus-visible) .swatch-picture { outline: var(--focus-width) solid var(--accent); outline-offset: var(--focus-offset); }
+/* The answer page: a question's picture at the left, its text and answer at the right, taking the
+   spare width. Where both do not fit (a phone) they wrap under the picture, which then takes the
+   whole row. The picture is at most --question-image-height tall, keeping its shape. It is a
+   button: a tap opens it full size. */
+.question-split { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--pad) var(--panel-gap); }
+.question-split > .question-image-button { flex: 1 1 var(--question-image-basis); min-width: 0; }
+.question-main { flex: 999 1 var(--question-main-basis); min-width: 0; display: flex; flex-direction: column; gap: var(--pad); }
+.question-image-button { display: block; width: 100%; padding: 0; border: 0; border-radius: var(--radius); background: none; }
+.question-image { display: block; width: 100%; height: auto; max-height: var(--question-image-height); object-fit: contain; }
+/* The results: the picture small at the start of the question's head, cut to fill its square,
+   the head's words centered on it. */
+.result-head:has(.result-thumb) { align-items: center; }
+.result-thumb {
+  flex: none;
+  width: var(--result-thumb-size);
+  height: var(--result-thumb-size);
+  object-fit: cover;
+  border: var(--hairline) solid var(--line);
+  border-radius: var(--radius);
+}
 .tag {
   padding: 0 var(--note-gap);
   border: var(--hairline) solid var(--line);
@@ -707,6 +826,13 @@ main:focus { outline: none; }
   color: var(--text);
 }
 .confirm::backdrop { background: var(--backdrop); opacity: var(--backdrop-opacity); }
+/* A picture opened full size (js/image-dialog.js): the confirm's frame around the picture at its
+   own size, the whole dialog never past --image-dialog-max-*; a tall picture shrinks to fit,
+   keeping its shape. [open] only: a closed dialog stays hidden. */
+.image-dialog { width: fit-content; max-width: var(--image-dialog-max-width); max-height: var(--image-dialog-max-height); }
+.image-dialog[open] { display: flex; flex-direction: column; }
+.image-dialog .panel-body { min-height: 0; }
+.image-dialog-picture { display: block; min-height: 0; max-width: 100%; object-fit: contain; }
 
 /* ---------- Charts: bars and the word cloud (js/charts.js) ---------- */
 
@@ -786,6 +912,38 @@ main:focus { outline: none; }
 .survey-actions { flex: none; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--gap); width: var(--survey-actions-basis); max-width: 100%; }
 .back-row { justify-content: flex-start; }
 .audience-list li { padding: var(--tight-gap) 0; }
+/* Two panels side by side (a survey's page, the Surveys tab): the narrow one (short values) first, the wide one
+   (longer text) second. Each grows from its basis; when the window is too narrow for both, the
+   wide one wraps under the narrow one, which is the phone layout (no media query). */
+.panel-row { display: flex; flex-wrap: wrap; gap: var(--panel-gap); align-items: flex-start; }
+.panel-row > .panel { min-width: 0; }
+.settings-row > .panel-narrow { flex: 1 1 var(--survey-settings-basis); }
+.settings-row > .panel-wide { flex: 1 1 var(--survey-questions-basis); }
+.people-row > .panel-narrow { flex: 1 1 var(--survey-audience-basis); }
+.people-row > .panel-wide { flex: 1 1 var(--survey-invite-basis); }
+.surveys-row > .panel-narrow { flex: 1 1 var(--surveys-new-basis); }
+.surveys-row > .panel-wide { flex: 1 1 var(--surveys-list-basis); }
+/* The Settings panel: the labeled boxes in one column, kept narrow; the other settings and the
+   state buttons in a second column beside them, which wraps under them when the panel is narrow. */
+.settings-sides { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--pad) var(--panel-gap); }
+/* The boxes' column is as wide as a label, a box and the gap before the box's note (a browser
+   sizes it from the boxes' default width otherwise), so the second column wraps under it, rather
+   than squeezing it, when narrow. An empty note fits in that gap; a note with words wraps just
+   under its own box. */
+.settings-texts { flex: 0 1 calc(var(--field-label-width) + var(--note-gap) + var(--survey-text-basis) + var(--note-gap)); min-width: 0; display: flex; flex-direction: column; gap: var(--pad); }
+.settings-controls { flex: 1 1 var(--survey-controls-basis); min-width: 0; display: flex; flex-direction: column; gap: var(--pad); }
+.settings-texts .field { flex: 0 1 var(--survey-text-basis); min-width: 0; }
+/* Show votes as: the box keeps its own width inside its label, so the words never wrap. */
+.settings-controls .check .field { flex: none; }
+/* The Audience list once open: the name grows to the names column (--person-name-basis) but
+   never squeezes under --name-min-width; when a row cannot fit, its button wraps under it. The
+   buttons sit at the right end. */
+.row-list.names.audience-answers li { flex-wrap: wrap; }
+.row-list.names.audience-answers .row-text { flex: 1 1 0; min-width: var(--name-min-width); max-width: var(--person-name-basis); }
+.audience-answers .row-actions { margin-left: auto; }
+/* A label at the left of its box; on a phone the box wraps under it. */
+.labeled { display: flex; flex-wrap: wrap; align-items: center; gap: var(--gap) var(--note-gap); }
+.field-label { flex: none; width: var(--field-label-width); }
 .audience-name { font-weight: 600; overflow-wrap: anywhere; }
 .bank-pick-row + .bank-pick-row { margin-top: var(--gap); }
 textarea.field { height: auto; padding: var(--field-pad-x); resize: vertical; }
@@ -818,6 +976,8 @@ textarea.field { height: auto; padding: var(--field-pad-x); resize: vertical; }
 .choice-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .choice input, .rating-pick input { flex: none; width: var(--tick-size); height: var(--tick-size); margin: 0; accent-color: var(--check); }
 input[type="radio"] { accent-color: var(--check); }
+/* Pick a person: the drop-down of names. */
+.answer-person .field { display: block; width: 100%; max-width: var(--person-pick-max); }
 
 .rating { display: flex; flex-direction: column; gap: var(--gap); max-width: var(--rating-max); }
 .rating-picks { display: flex; gap: var(--gap); }
@@ -846,12 +1006,42 @@ input[type="radio"] { accent-color: var(--check); }
   background: var(--stage);
   color: var(--stage-text);
 }
+/* The deck's layers under the stage (each z-index -1 inside the deck, in this order): without a
+   background, the page's grid and web drawn faintly in light ink (the theme's motif); with one,
+   the picture (.backdrop) and over it the dark wash that keeps the white text readable. */
+.deck::before,
+.deck::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+}
+.deck::before {
+  background-color: var(--deck-pattern-grid);
+  mask: url("../assets/page-grid.svg") left top / var(--pattern-grid-size) repeat;
+}
+.deck::after {
+  background-color: var(--deck-pattern-web);
+  mask: url("../assets/page-web.svg") left top / var(--pattern-web-size) no-repeat;
+}
+.deck:has(.backdrop)::before, .deck:has(.backdrop)::after { display: none; }
+.deck-wash {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--deck-wash);
+}
 .deck-stage { flex: 1; min-height: 0; display: flex; padding: var(--deck-pad); overflow: auto; }
-.deck-slide { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: var(--deck-gap); }
+.deck-slide { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: safe center; gap: var(--deck-gap); }
 .deck-title-slide, .deck-end-slide { display: flex; flex-direction: column; align-items: center; gap: var(--deck-gap); text-align: center; }
 .deck-title { font-size: var(--size-deck-title); font-weight: 700; line-height: var(--line-height-tight); overflow-wrap: anywhere; }
 .deck-summary { font-size: var(--size-deck-summary); }
 .deck-closed { font-size: var(--size-deck-line); color: var(--stage-note); }
+/* A question slide: its heading, then the body (a picture above the top 3 butts against the
+   heading otherwise). */
+.deck-question-slide { display: flex; flex-direction: column; gap: var(--deck-gap); }
 .deck-head { display: flex; flex-direction: column; gap: var(--gap); }
 .deck-number { font-size: var(--size-deck-number); font-weight: 600; color: var(--stage-note); }
 .deck-question { font-size: var(--size-deck-question); font-weight: 700; line-height: var(--line-height-tight); overflow-wrap: anywhere; }
@@ -860,6 +1050,9 @@ input[type="radio"] { accent-color: var(--check); }
 .deck-side { flex: 1 1 var(--deck-side-basis); min-width: 0; display: flex; flex-direction: column; gap: var(--pad); }
 .deck-chart { flex: 2 1 var(--deck-chart-basis); min-width: 0; }
 .deck-chart .chart { max-height: var(--deck-chart-height); }
+/* A question's picture tops the left column (spec 4.4, option A): as wide as the column and at
+   most --deck-image-height tall, keeping its shape, at the column's left edge. */
+.deck-image { display: block; width: 100%; height: auto; max-height: var(--deck-image-height); object-fit: contain; object-position: left center; }
 .deck-top { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: var(--pad); }
 .deck-line { display: flex; align-items: baseline; gap: var(--note-gap); font-size: var(--size-deck-line); }
 .deck-label { flex: 1; min-width: 0; font-weight: 600; overflow-wrap: anywhere; }
@@ -914,7 +1107,8 @@ input[type="radio"] { accent-color: var(--check); }
 
 /* Each slide shows in its finished state by itself; the play class (removed and added each time a
    slide is shown) adds the show: the bars grow, the top 3 light up and their badges pop in after
-   them, the cloud's words fade and grow into place, the top 3 lines rise one after another. */
+   them, the cloud's words fade and grow into place, the top 3 lines rise one after another, and the
+   question's picture fades in with the slide. */
 @keyframes deck-lift {
   from { opacity: 0; transform: translateY(var(--deck-lift)); }
   to { opacity: 1; transform: none; }
@@ -923,9 +1117,14 @@ input[type="radio"] { accent-color: var(--check); }
   from { opacity: 0; transform: scale(var(--deck-word-from)); }
   to { opacity: 1; transform: none; }
 }
+@keyframes deck-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
 @keyframes deck-light {
   from { fill: var(--stage-bar); } /* ends on the bar's own place color */
 }
+.deck-slide.play .deck-image { animation: deck-fade var(--deck-line-time) ease-out both; }
 .deck-slide.play .deck-line {
   animation: deck-lift var(--deck-line-time) ease-out both;
   animation-delay: calc(var(--deck-top-delay) + var(--deck-line-step) * var(--line-n));
@@ -950,6 +1149,7 @@ input[type="radio"] { accent-color: var(--check); }
 
 /* Nothing moves for people who ask for less motion: every slide shows at once. */
 @media (prefers-reduced-motion: reduce) {
+  .deck-slide.play .deck-image,
   .deck-slide.play .deck-line,
   .deck-slide.play .grow .bar.top,
   .deck-slide.play .grow .badge,

@@ -4,26 +4,32 @@
 // It knows no routes: the caller sends it. onSave may be async and may return a string, a plain
 // words problem that is shown beside Save. Bank-only parts (the Default checkbox) appear with
 // the showDefault option; submitLabel names the Save button (the bank's panel says "Add question"); Cancel shows when onCancel is given.
-// Layout: the question type, the results type and the question on the left, the answer choices
-// (each a row with number, arrows, drag handle and a red x) on the right.
+// Layout: the question type, the results type, the question and its Image row on the left, the
+// answer choices (each a row with number, arrows, drag handle and a red x) on the right. A picture
+// pasted with nothing focused goes to this form's Image row (imagePicker's pasteWithoutFocus).
 import { h, fill, plural, btn, setNote } from './dom.js';
-import { MIN_OPTIONS, MAX_OPTIONS, OPTION_MAX, QUESTION_MAX } from './limits.js';
+import { MIN_OPTIONS, MAX_OPTIONS, OPTION_MAX, QUESTION_MAX, QUESTION_IMAGE_SIDE } from './limits.js';
 import { rowStart, deleteButton, focusArrow } from './row-controls.js';
+import { imagePicker } from './image-picker.js';
+import { picture } from './pictures.js';
 
-const TYPE_LABELS = { one: 'Pick one', many: 'Pick several', rating: 'Rating 1 to 5', text: 'Short text' };
+const TYPE_LABELS = { one: 'Pick one', many: 'Pick several', rating: 'Rating 1 to 5', text: 'Short text', person: 'Pick a person' };
+// What the right side says in place of choices for the types that have none to type.
+const NO_CHOICES = { text: 'People type their own answer.', person: "People pick a name from the survey's audience." };
 const TYPES = Object.keys(TYPE_LABELS);
 export const DISPLAY_LABELS = { bars: 'Bars', cloud: 'Word cloud' };
 
 // A question as the Worker's writes take it: its own fields, no id. `extra` adds fields (a
 // bank's isDefault).
 export const questionPayload = (q, extra = {}) => ({
-  type: q.type, text: q.text, options: q.options, maxPicks: q.maxPicks, lowLabel: q.lowLabel, highLabel: q.highLabel, display: q.display, ...extra,
+  type: q.type, text: q.text, options: q.options, maxPicks: q.maxPicks, lowLabel: q.lowLabel, highLabel: q.highLabel, display: q.display, imageId: q.imageId || null, ...extra,
 });
 
 const isPick = (type) => type === 'one' || type === 'many';
 const defaultDisplay = (type) => (type === 'text' ? 'cloud' : 'bars');
 
-// One line for a list: the type tag, the text and, for a pick question, how many options.
+// One line for a list: the picture's thumbnail (when there is one), the type tag, the text and,
+// for a pick question, how many options.
 export function questionSummary(question) {
   let detail = '';
   if (isPick(question.type)) {
@@ -31,6 +37,7 @@ export function questionSummary(question) {
     if (question.type === 'many' && question.maxPicks) detail += `, up to ${question.maxPicks}`;
   }
   return h('span', { class: 'summary' },
+    question.imageId && picture(question.imageId, { kind: 'thumb' }),
     h('span', { class: 'tag' }, TYPE_LABELS[question.type] || question.type),
     h('span', { class: 'summary-text' }, question.text),
     detail && h('span', { class: 'summary-detail' }, detail));
@@ -38,7 +45,8 @@ export function questionSummary(question) {
 
 let formCount = 0; // numbers each form's ids, so two forms never share one
 
-export function questionForm({ question, onSave, onCancel, showDefault = false, submitLabel = 'Save' } = {}) {
+// `imageOptions` goes to the Image row's imagePicker (the tests give it their own shrink and upload).
+export function questionForm({ question, onSave, onCancel, showDefault = false, submitLabel = 'Save', imageOptions = {} } = {}) {
   formCount += 1;
   const id = (name) => `qf${formCount}-${name}`;
   const state = {
@@ -50,6 +58,7 @@ export function questionForm({ question, onSave, onCancel, showDefault = false, 
     highLabel: (question && question.highLabel) || '',
     display: question ? question.display : 'bars',
     isDefault: !!(question && question.isDefault),
+    imageId: (question && question.imageId) || null,
   };
   let displayTouched = !!question;
   let showAll = false; // after the first Save, every field's note shows; the options note always does
@@ -59,7 +68,7 @@ export function questionForm({ question, onSave, onCancel, showDefault = false, 
 
   function check() {
     const notes = {};
-    const clean = { type: state.type, options: [], maxPicks: null, lowLabel: null, highLabel: null, display: state.display };
+    const clean = { type: state.type, options: [], maxPicks: null, lowLabel: null, highLabel: null, display: state.display, imageId: state.imageId };
     const text = state.text.trim();
     if (!text) notes.text = 'Type the question.';
     else if (text.length > QUESTION_MAX) notes.text = `Keep the question under ${QUESTION_MAX} characters.`;
@@ -195,7 +204,7 @@ export function questionForm({ question, onSave, onCancel, showDefault = false, 
       h('input', { class: 'field field-narrow', type: 'text', inputmode: 'numeric', 'aria-label': 'Up to', placeholder: 'Up to (optional)', autocomplete: 'off', 'aria-describedby': id('picks'),
         value: state.maxPicks, onInput: (event) => { state.maxPicks = event.target.value; showNotes(); } }),
     ]);
-    fill(noChoicesBox, state.type === 'text' && h('span', { class: 'note' }, 'People type their own answer.'));
+    fill(noChoicesBox, NO_CHOICES[state.type] && h('span', { class: 'note' }, NO_CHOICES[state.type]));
     fill(labelsBox, state.type === 'rating' && [
       h('div', { class: 'tools' }, noteOf.lowLabel,
         h('input', { class: 'field', type: 'text', 'aria-label': 'Low end label', placeholder: 'Low end label (optional)', maxlength: OPTION_MAX, autocomplete: 'off', 'aria-describedby': id('low'),
@@ -207,9 +216,22 @@ export function questionForm({ question, onSave, onCancel, showDefault = false, 
     showNotes();
   }
 
+  // Built first, empty, since the Image row takes it as its paste scope; filled below.
+  const form = h('form', { class: 'question-form', onSubmit: (event) => submitForm(event) });
+  const imageRow = imagePicker({
+    imageId: state.imageId,
+    onChange: (imageId) => { state.imageId = imageId; },
+    max: { width: QUESTION_IMAGE_SIDE, height: QUESTION_IMAGE_SIDE },
+    scope: form,
+    pasteWithoutFocus: true,
+    // A screenshot pasted in the Question box is the question's picture (text still goes to the box).
+    takeFromTextFields: true,
+    ...imageOptions,
+  });
+
   const saveButton = h('button', { class: 'btn primary', type: 'submit', 'aria-describedby': id('form') }, submitLabel);
 
-  const form = h('form', { class: 'question-form', onSubmit: async (event) => {
+  async function submitForm(event) {
     event.preventDefault();
     if (saving) return;
     showAll = true;
@@ -217,17 +239,25 @@ export function questionForm({ question, onSave, onCancel, showDefault = false, 
     const { notes, clean } = check();
     setNote(noteOf.form, '');
     if (Object.keys(notes).length) return;
+    // The picture is still on its way: saving now would drop it (or keep the old one).
+    if (imageRow.busy()) {
+      setNote(noteOf.form, 'Wait for the picture to finish uploading.', 'warning');
+      return;
+    }
     saving = true;
     saveButton.disabled = true;
     const problem = await onSave(clean);
     saving = false;
     saveButton.disabled = false;
     if (typeof problem === 'string' && problem) setNote(noteOf.form, problem, 'warning');
-  } },
+  }
+
+  fill(form,
   h('div', { class: 'form-sides' },
     h('div', { class: 'form-left' },
       h('div', { class: 'tools' }, typeBox, displayBox),
-      h('div', { class: 'tools' }, noteOf.text, textBox)),
+      h('div', { class: 'tools' }, noteOf.text, textBox),
+      imageRow.el),
     h('div', { class: 'form-right' },
       optionsBox,
       picksBox,

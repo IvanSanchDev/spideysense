@@ -2,6 +2,31 @@
 
 What changed in each release of the site, newest first.
 
+## 0.2 (December 16, 2026)
+
+For admins
+
+- Add a picture to any question, in a bank or in a survey: choose a file or paste one with Ctrl+V. Large pictures are made smaller for you, and a see-through logo comes out on white.
+- Give a survey a background: confetti, stars and trophies, winter, soft waves, a night sky, or your own picture. It shows behind the survey and behind the results deck.
+- New kind of question, Pick a person: people choose a name from a drop-down, whole names are counted, and the deck shows the top three people. Made for awards.
+- The survey page uses the width of a big screen: Settings and Questions side by side, Audience and Invite side by side. The Surveys tab does the same.
+- Audience now also shows who has answered. While a survey is open you can take out someone who has not answered, or clear a person's answers so they can answer again.
+- Add from bank marks questions that are already in the survey, so they are not added twice.
+- Bank files you export carry their pictures, and importing brings them back.
+- Demo answers (on the test site only) look more like real ones, with fewer ties.
+
+For people answering
+
+- Your saved answers open only in the browser you saved them from. If you open the survey on another device you will see that you already answered. An admin can clear your answers if you want to start again.
+- Pictures sit beside their question, or above it on a phone. Tap one to see it full size.
+- If your connection drops while saving, just press Save answers again.
+
+The look
+
+- The results deck shows each question's picture above its top three answers, and a faint web when the survey has no background of its own.
+- A link pasted in Teams now shows a preview picture.
+- On a phone, a tall deck slide can be scrolled from its top.
+
 ## 0.1 (December 14, 2026)
 
 For admins

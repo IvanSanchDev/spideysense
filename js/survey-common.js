@@ -26,6 +26,11 @@ const FIELD_WORDS = {
   display: 'The display is not right.',
   personIds: 'The people changed. Try again.',
   bankId: 'That bank is no longer there.',
+  // A question's picture the Worker no longer holds (a list's questions[i].imageId keeps "One of
+  // the questions is not right.").
+  imageId: 'That picture is no longer there. Add it again.',
+  // A survey background that is not a built-in this Worker knows or a picture it still holds.
+  background: 'That background is no longer there. Pick another.',
 };
 
 const CONFLICT_WORDS = {
@@ -37,7 +42,12 @@ const CONFLICT_WORDS = {
   answered: 'Someone who answered cannot be taken out.',
   confirm: 'The title typed did not match.',
   demo_exists: 'Demo answers are already there.',
+  anonymous: 'Answers on an anonymous survey cannot be cleared.',
 };
+
+export const PICTURE_GONE = FIELD_WORDS.imageId;
+// For a failure with no better words.
+export const SOMETHING_WRONG = 'Something went wrong. Try again.';
 
 // What a failed Worker answer says, in plain words. `words` gives one area its own wording (the
 // Roster and the Question banks tabs): `forbidden`, `not_found` and `too_large` a text each,
@@ -57,7 +67,7 @@ export function problemText(res, words = {}) {
       if (String(field).startsWith('questions')) return 'One of the questions is not right.';
       return FIELD_WORDS[field] || `The ${field || 'value'} is not right.`;
     case 'conflict': return (words.reasons || CONFLICT_WORDS)[reason] || 'That could not be done right now.';
-    default: return 'Something went wrong. Try again.';
+    default: return SOMETHING_WRONG;
   }
 }
 
@@ -78,7 +88,8 @@ export function realAudience(model) {
 // The link people open to answer: this page's own address plus the survey's code.
 export const surveyLink = (code) => `${location.origin}${location.pathname}#/s/${code}`;
 
-// A stored answer as words: the option's text for a pick, the number for a rating, the text itself.
+// A stored answer as words: the option's text for a pick, the number for a rating, the text itself,
+// and for Pick a person the picked name (the admin's results send the name, not the id).
 export function answerWords(question, value) {
   if (question.type === 'one') return question.options[value] === undefined ? '' : question.options[value];
   if (question.type === 'many') return (Array.isArray(value) ? value : []).map((i) => question.options[i]).filter((o) => o !== undefined).join(', ');

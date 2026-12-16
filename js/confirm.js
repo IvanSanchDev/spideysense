@@ -15,23 +15,23 @@ import { h } from './dom.js';
 
 let opened = 0; // numbers each dialog's ids, so two never share one
 
-// The scaffold both dialogs share (this one and code-dialog.js). dialogBox checks the texts of
-// the function `name` (each a non-empty string), then builds a <dialog> drawn as a panel: the
-// title in its band, the message under it, then what parts(n) builds (n numbers this dialog's
-// ids, which start with `prefix`). openDialog shows it as a modal with the focus on `start` and
-// resolves with answer() once it closes, however it closed; the browser gives the focus back to
-// what had it before.
+// The scaffold the dialogs share (this one, code-dialog.js and image-dialog.js). dialogBox checks
+// the texts of the function `name` (each a non-empty string), then builds a <dialog> drawn as a
+// panel: the title in its band, the message under it (left out when `texts` has no message), then
+// what parts(n) builds (n numbers this dialog's ids, which start with `prefix`). openDialog shows
+// it as a modal with the focus on `start` and resolves with answer() once it closes, however it
+// closed; the browser gives the focus back to what had it before.
 export function dialogBox(name, prefix, texts, parts) {
   for (const [key, value] of Object.entries(texts)) {
     if (typeof value !== 'string' || !value.trim()) throw new TypeError(`${name}(): ${key} is required`);
   }
   opened += 1;
   const titleId = `${prefix}-title-${opened}`;
-  const messageId = `${prefix}-message-${opened}`;
+  const messageId = 'message' in texts ? `${prefix}-message-${opened}` : null;
   return h('dialog', { class: 'confirm', 'aria-labelledby': titleId, 'aria-describedby': messageId },
     h('div', { class: 'band' }, h('h2', { class: 'band-title', id: titleId }, texts.title)),
     h('div', { class: 'panel-body' },
-      h('p', { class: 'confirm-message', id: messageId }, texts.message),
+      messageId && h('p', { class: 'confirm-message', id: messageId }, texts.message),
       parts(opened)));
 }
 

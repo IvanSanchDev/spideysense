@@ -4,26 +4,26 @@
 // for this viewing only. Each slide re-runs its animation when it is shown (the play class is
 // removed and added), and the top answers count up. Escape is left to the browser (it leaves full
 // screen). The key listener lives on the document while the deck shows; the router calls
-// stopDeck() when the page is left.
+// stopDeck() when the page is left. A survey with a background (spec 5.2) shows it under the
+// stage, behind a dark wash that keeps the white text readable; without one the stage shows the
+// site's grid and web, faintly (app.css .deck::before and ::after).
 import { h, fill, panel, btn } from '../dom.js';
 import { request } from '../api.js';
 import { problemText, linkProblemText, NOT_OPEN_YET } from '../survey-common.js';
 import { valueWords, chartCache } from '../charts.js';
 import { buildSlides, drawSlide } from '../deck-slides.js';
+import { backdrop } from '../backgrounds.js';
+import { viewSlot } from '../view-session.js';
 
 const STEP_MS = 50; // the count-up's tick
 const COUNT_AFTER_MS = 1600; // the bars (about 1.5 s) grow first
 const COUNT_MS = 800;
 
-let active = null; // { alive, onKey, timer } of the deck that shows
+const slot = viewSlot(); // the deck that shows: its count-up and its key listener (view-session.js)
 
-// Called by the router when the page is left, and before a new deck is drawn.
+// Called by the router when the page is left; a new deck stops the one before as it starts.
 export function stopDeck() {
-  if (!active) return;
-  active.alive = false;
-  if (active.timer) clearInterval(active.timer);
-  document.removeEventListener('keydown', active.onKey);
-  active = null;
+  slot.stop();
 }
 
 // Whether the history entry before this one is a page of this app: app.js marks every entry.
@@ -32,10 +32,8 @@ const cameFromApp = () => Boolean(window.history.state && window.history.state.a
 const reducedMotion = () => Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
 export function renderDeck(params) {
-  stopDeck();
+  const session = slot.start();
   const code = params.code;
-  const session = { alive: true, onKey: null, timer: null };
-  active = session;
   const root = h('div', { class: 'page' });
 
   let slides = [];
@@ -62,10 +60,14 @@ export function renderDeck(params) {
       } }, 'Exit'),
     h('div', { class: 'deck-controls' }, switchBox, back, next, counter));
 
+  // The count-up's timer. Its own setInterval, not the session's every(): the session's timer
+  // pauses while the page is hidden, and the count-up has always run on (no behavior change).
+  let counting = null;
   function stopCounting() {
-    if (session.timer) clearInterval(session.timer);
-    session.timer = null;
+    if (counting) clearInterval(counting);
+    counting = null;
   }
+  session.onStop(stopCounting);
 
   // The top answers' numbers climb from 0 once the bars have grown. With one timer for the slide
   // that shows; leaving the slide (or the page) clears it.
@@ -75,7 +77,7 @@ export function renderDeck(params) {
     const set = (fraction) => values.forEach((el, i) => { el.textContent = valueWords(slide.top[i], showAs, fraction); });
     set(0);
     let elapsed = 0;
-    session.timer = setInterval(() => {
+    counting = setInterval(() => {
       elapsed += STEP_MS;
       const fraction = Math.min(1, Math.max(0, (elapsed - COUNT_AFTER_MS) / COUNT_MS));
       set(fraction);
@@ -144,8 +146,8 @@ export function renderDeck(params) {
     event.preventDefault();
     go(target);
   }
-  session.onKey = onKey;
   document.addEventListener('keydown', onKey);
+  session.onStop(() => document.removeEventListener('keydown', onKey));
 
   // A message in place of the deck (it has the page's own look, not the stage's).
   const note = (message, kind) => {
@@ -170,7 +172,9 @@ export function renderDeck(params) {
     markSwitch();
     index = 0;
     root.className = 'deck';
-    fill(root, h('h1', { class: 'visually-hidden' }, `Results: ${survey.title}`), stage, bar);
+    const picture = backdrop(survey.background);
+    fill(root, picture, picture && h('div', { class: 'deck-wash' }),
+      h('h1', { class: 'visually-hidden' }, `Results: ${survey.title}`), stage, bar);
     return draw(true);
   }
 

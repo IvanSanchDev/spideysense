@@ -18,6 +18,64 @@ export const INVITE_SUBJECT_MAX = 200;
 export const INVITE_MESSAGE_MAX = 2000;
 export const PIN_MIN = 4;
 export const PIN_MAX = 8;
+// The name pick page shows a search box from this many names.
+export const NAME_FILTER_FROM = 16;
+
+// Pictures (0.2): the browser shrinks every picture to a JPEG of at most these sides before it is
+// uploaded, and the Worker stores at most IMAGE_MAX_BYTES of it (a D1 row holds at most 2 MB).
+// An image's id is IMAGE_ID_LENGTH random letters and digits, so its address cannot be guessed.
+export const IMAGE_MAX_BYTES = 1048576;
+export const IMAGE_ID_LENGTH = 22;
+export const QUESTION_IMAGE_SIDE = 1600;
+export const BACKGROUND_MAX_WIDTH = 2400;
+export const BACKGROUND_MAX_HEIGHT = 1600;
+// The built-in survey backgrounds (spec 5.1): each key names site/assets/backgrounds/<key>.svg and
+// is stored as BUILTIN_PREFIX and the key; the value is what its swatch says.
+export const BUILTIN_BACKGROUNDS = Object.freeze({
+  confetti: 'Confetti',
+  trophies: 'Stars and trophies',
+  winter: 'Winter',
+  waves: 'Soft waves',
+  'night-sky': 'Night sky',
+});
+// A survey's background as it is stored: null for none, 'builtin:<name>' for a built-in, or
+// 'image:<id>' for an uploaded picture. Everything that writes or reads one goes through these.
+export const BUILTIN_PREFIX = 'builtin:';
+export const IMAGE_PREFIX = 'image:';
+export const builtinBackground = (name) => `${BUILTIN_PREFIX}${name}`;
+export const imageBackground = (id) => `${IMAGE_PREFIX}${id}`;
+const afterPrefix = (background, prefix) => (typeof background === 'string' && background.startsWith(prefix)
+  ? background.slice(prefix.length) || null : null);
+// The built-in's name (a key of BUILTIN_BACKGROUNDS), or null for anything else.
+export function backgroundBuiltin(background) {
+  const name = afterPrefix(background, BUILTIN_PREFIX);
+  return name !== null && Object.hasOwn(BUILTIN_BACKGROUNDS, name) ? name : null;
+}
+// The uploaded picture's id, or null for anything else.
+export const backgroundImageId = (background) => afterPrefix(background, IMAGE_PREFIX);
+export const JPEG_QUALITY = 0.85;
+// How a picture is saved as a JPEG, in order, until one is at most IMAGE_MAX_BYTES: as it should be,
+// then at lower qualities, then smaller (`scale` times the fitted sides). After the last try the
+// picture is refused as too large.
+export const JPEG_TRIES = Object.freeze([
+  { scale: 1, quality: JPEG_QUALITY },
+  { scale: 1, quality: 0.75 },
+  { scale: 1, quality: 0.6 },
+  { scale: 0.75, quality: 0.75 },
+  { scale: 0.75 ** 2, quality: 0.75 },
+  { scale: 0.75 ** 3, quality: 0.75 },
+]);
+export const IMAGE_TYPE = 'image/jpeg';
+// A bank import carries its pictures in base64 (about 1.4 times their size): a larger body, and a cap on their number.
+export const IMPORT_MAX_BYTES = 20971520;
+export const IMPORT_MAX_IMAGES = 50;
+// An import stores its pictures a batch at a time (a batch is one D1 query, and Workers Free allows
+// 50 a request), each batch holding at most this many bytes of pictures. The cap is our own caution,
+// not a D1 limit.
+export const IMPORT_IMAGE_BATCH_BYTES = 5 * 1048576;
+// An uploaded picture nothing refers to after this long (24 hours) was abandoned (a picture added
+// to a question that was then cancelled): the next upload sweeps it away.
+export const ABANDONED_MS = 24 * 3600000;
 
 // Characters that show nothing: zero-width space, non-joiner and joiner, word joiner, and the BOM.
 const INVISIBLE = /[\u200B\u200C\u200D\u2060\uFEFF]/g;

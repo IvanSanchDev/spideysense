@@ -4,6 +4,7 @@
 // Also the words the charts and the deck share, a question's result card, and chartCache().
 import { h, s, plural } from './dom.js';
 import { MAX_RATING } from './limits.js';
+import { picture } from './pictures.js';
 
 export const NO_ANSWERS = 'No answers';
 export const ORDINAL = { 1: '1st', 2: '2nd', 3: '3rd' };
@@ -219,12 +220,13 @@ export function chartCache() {
   };
 }
 
-// One question's result on a results page: its text, how many answered and a rating's average
-// over its chart; `more` follows the chart (the Answers by person box). `chart` draws it (a
-// chartCache, or chartFor).
+// One question's result on a results page: its picture small (when it has one), its text, how
+// many answered and a rating's average over its chart; `more` follows the chart (the Answers by
+// person box). `chart` draws it (a chartCache, or chartFor).
 export function resultCard(question, tally, { showAs, chart = chartFor }, ...more) {
   return h('section', { class: 'result' },
     h('div', { class: 'result-head' },
+      question.imageId && picture(question.imageId, { kind: 'result' }), // alt '': the question's text follows
       h('h3', { class: 'result-title' }, question.text),
       h('span', { class: 'note' }, plural(tally.answeredCount, 'answer')),
       tally.type === 'rating' && tally.average !== null && h('span', { class: 'note' }, `Average ${tally.average} of ${MAX_RATING}`)),

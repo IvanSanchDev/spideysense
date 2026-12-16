@@ -10,12 +10,17 @@
 // Authorization: Bearer header. A 401 on an admin call clears the stored admin token, so the
 // site stops offering the admin pages. { headers } adds more headers.
 // The Worker's address is window.APP_CONFIG.api, set by config.js.
+// uploadImage sends a picture (a JPEG Blob) as it is, in the same result shape; imageUrl is a
+// stored picture's address, for an img's src.
 
 import { getAdminToken, setAdminToken, getPersonToken } from './store.js';
+import { IMAGE_TYPE } from './limits.js';
 
 // How long a call waits for the Worker before it counts as offline, so a Worker that never
 // answers cannot leave a view on "Saving..." for ever. A call may pass its own ({ timeout }).
 const REQUEST_TIMEOUT_MS = 15000;
+// A picture of up to 1 MB on a slow line takes longer than a JSON call.
+const UPLOAD_TIMEOUT_MS = 60000;
 
 const OFFLINE = { ok: false, status: 0, data: null, error: 'offline' };
 
@@ -26,15 +31,29 @@ function apiBase() {
   return api.replace(/\/+$/, '');
 }
 
-export async function request(method, path, body, { timeout = REQUEST_TIMEOUT_MS, auth, headers } = {}) {
+// A stored picture's address (GET /api/images/:id needs no sign-in).
+export const imageUrl = (id) => `${apiBase()}/api/images/${encodeURIComponent(id)}`;
+
+// A JSON call: `body` (when given) is sent as JSON.
+export function request(method, path, body, options = {}) {
+  return send(method, path, body === undefined ? undefined : { type: 'application/json', data: JSON.stringify(body) }, options);
+}
+
+// Stores a picture (the JPEG the browser shrank) for the signed-in admin: 201 { id, width, height }.
+export function uploadImage(blob, { timeout = UPLOAD_TIMEOUT_MS } = {}) {
+  return send('POST', '/api/images', { type: IMAGE_TYPE, data: blob }, { timeout, auth: 'admin' });
+}
+
+// One call to the Worker; `payload` is { type, data } (the Content-Type and the body), or undefined.
+async function send(method, path, payload, { timeout = REQUEST_TIMEOUT_MS, auth, headers } = {}) {
   const base = apiBase();
   if (!base) return { ...OFFLINE };
   const init = { method, headers: { ...headers }, signal: AbortSignal.timeout(timeout) };
   const token = auth === 'admin' ? getAdminToken() : auth === 'person' ? getPersonToken() : null;
   if (token) init.headers.Authorization = `Bearer ${token}`;
-  if (body !== undefined) {
-    init.headers['Content-Type'] = 'application/json';
-    init.body = JSON.stringify(body);
+  if (payload) {
+    init.headers['Content-Type'] = payload.type;
+    init.body = payload.data;
   }
   // No answer, the time limit, or the answer cut off while it is read: offline.
   let res;

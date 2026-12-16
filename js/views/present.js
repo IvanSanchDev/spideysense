@@ -11,27 +11,22 @@ import { getAdminToken, setAdminToken } from '../store.js';
 import { qrOrNote } from '../qr.js';
 import { confirmAction } from '../confirm.js';
 import { problemText, linkProblemText, surveyLink, answeredText, NOT_OPEN_YET } from '../survey-common.js';
+import { viewSlot } from '../view-session.js';
 
 const POLL_MS = 5000;
 const FAILS_BEFORE_NOTE = 2;
 
-let active = null; // { alive, timer, onVisible } of the screen that shows
+const slot = viewSlot(); // the screen that shows: its poll and the hidden-page pause (view-session.js)
 
 // Called by the router when the page is left.
 export function stopPresent() {
-  if (!active) return;
-  active.alive = false;
-  if (active.timer) clearInterval(active.timer);
-  document.removeEventListener('visibilitychange', active.onVisible);
-  active = null;
+  slot.stop();
 }
 
 const countWords = (count) => answeredText(count.answered, count.audienceCount);
 
 export function renderPresent(params, { pollMs = POLL_MS } = {}) {
-  stopPresent();
-  const session = { alive: true, timer: null, onVisible: () => {} };
-  active = session;
+  const session = slot.start();
   const code = params.code;
   const link = surveyLink(code);
   const root = h('div', { class: 'page' });
@@ -41,7 +36,6 @@ export function renderPresent(params, { pollMs = POLL_MS } = {}) {
   // A room screen that lost its network says so quietly instead of showing a frozen count.
   const reconnecting = h('span', { class: 'note', 'aria-live': 'polite' });
   let fails = 0;
-  let polling = false; // a count read is on its way: a slow network never stacks them up
   let qr = null; // the QR code, drawn once for the page
 
   // The page's one panel: the survey's title as the h1, the answer count beside it (read out
@@ -50,10 +44,7 @@ export function renderPresent(params, { pollMs = POLL_MS } = {}) {
     tag: 'h1', count: countText && h('span', { class: 'band-count', 'aria-live': 'polite' }, countText),
   }, ...body);
 
-  function stopPolling() {
-    if (session.timer) clearInterval(session.timer);
-    session.timer = null;
-  }
+  const stopPolling = () => session.stopTimer();
 
   const fullScreenButton = () => document.fullscreenEnabled && btn('Full screen', async () => {
     try {
@@ -108,11 +99,10 @@ export function renderPresent(params, { pollMs = POLL_MS } = {}) {
             (closed || signedIn) && h('a', { class: closed ? 'btn primary' : 'btn', href: `#/s/${code}/deck` }, 'Play results'))))));
   }
 
+  // One count read. The session runs the timed ones: none while the page is hidden or the last
+  // read is still on its way (a slow network never stacks them up), one at once on showing again.
   async function poll() {
-    if (document.hidden || polling) return;
-    polling = true;
     const res = await request('GET', `/api/s/${code}/count`);
-    polling = false;
     if (!session.alive) return;
     if (!res.ok) {
       fails += 1;
@@ -147,15 +137,11 @@ export function renderPresent(params, { pollMs = POLL_MS } = {}) {
     if (getAdminToken() && !model.survey.id) setAdminToken(null);
     draw();
     if (model.survey.state === 'draft') return;
-    await poll();
-    if (session.alive && model.survey.state === 'open' && pollMs) session.timer = setInterval(poll, pollMs);
+    // The first read at once, unless the page is hidden (the timer's first tick, or showing the
+    // page again, asks then).
+    if (!document.hidden) await poll();
+    if (session.alive && model.survey.state === 'open' && pollMs) session.every(pollMs, poll);
   }
-
-  // Hidden: the ticks do nothing (see poll). Shown again: ask at once.
-  session.onVisible = () => {
-    if (session.alive && session.timer && !document.hidden) poll();
-  };
-  document.addEventListener('visibilitychange', session.onVisible);
 
   load();
   return root;

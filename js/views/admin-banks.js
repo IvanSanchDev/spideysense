@@ -1,16 +1,18 @@
 // The Question banks tab (spec 6.2): a picker for the banks (New bank, Rename, Delete bank,
-// Import, Export), then the Add question panel (always showing; Edit on a question loads it there
-// and the band reads "Edit question"), then the chosen bank's questions: a search and a row per
-// question (number, arrows, drag handle, the question, Default, Edit, Duplicate, a red x). A row
-// can be dragged to a new place; the arrows do the same from the keyboard. Every change goes to
-// the Worker and the bank is read again after it, so the page shows what the bank really holds.
+// Import, Export), then the Add question panel (always showing, so its form is the one that takes
+// a picture pasted with nothing focused; Edit on a question loads it there and the band reads
+// "Edit question"), then the chosen bank's questions: a search and a row per question (number,
+// arrows, drag handle, the question, Default, Edit, Duplicate, a red x). A row can be dragged to a
+// new place; the arrows do the same from the keyboard. Every change goes to the Worker and the
+// bank is read again after it, so the page shows what the bank really holds.
 import { h, fill, plural, panel, btn, setNote, noteBox } from '../dom.js';
 import { request } from '../api.js';
 import { confirmAction } from '../confirm.js';
 import { questionForm, questionSummary, questionPayload } from '../question-editor.js';
 import { rowStart, deleteButton, focusArrow } from '../row-controls.js';
-import { BANK_NAME_MAX } from '../limits.js';
-import { problemText as sharedProblemText } from '../survey-common.js';
+import { BANK_NAME_MAX, IMPORT_MAX_IMAGES } from '../limits.js';
+import { problemText as sharedProblemText, PICTURE_GONE } from '../survey-common.js';
+import { latest } from '../view-session.js';
 
 // The Question banks' own words for a refused call (survey-common's problemText does the rest).
 const WORDS = {
@@ -24,21 +26,27 @@ const WORDS = {
     lowLabel: 'The low end label is too long.',
     highLabel: 'The high end label is too long.',
     display: 'The display is not right.',
+    imageId: PICTURE_GONE,
     ids: 'The questions changed. Try again.',
   },
   reasons: { last_bank: 'The last bank cannot be deleted.' },
 };
 const problemText = (res) => sharedProblemText(res, WORDS);
 
-// What an Import refusal says: the Worker's field is named.
+// What an Import refusal says: the Worker's field is named ('images': too many pictures).
 function importProblem(res) {
   if (res.error === 'too_large') return 'That file is too large.';
   if (res.error === 'invalid') {
     const field = res.data && res.data.field;
+    if (field === 'images') return `That file has more than ${IMPORT_MAX_IMAGES} pictures.`;
     return !field || field === 'spideySenseBank' ? 'That file is not a SpideySense bank.' : `That file has a problem in "${field}".`;
   }
   return problemText(res);
 }
+
+// An Import or Export file may carry up to 20 MB of pictures, so those two calls wait longer.
+const FILE_TIMEOUT_MS = 120000;
+const EXPORT_TOO_LARGE = 'This bank has too many pictures, or pictures too large, to export as one file.';
 
 // A bank name as a file name: what Windows does not allow in one becomes an underscore.
 const fileName = (name) => `${name.replace(/[\\/:*?"<>|]/g, '_')}.json`;
@@ -53,7 +61,7 @@ export function renderBanksTab(container) {
   let panelDirty = true; // the panel's form is built again when the bank or what it holds changes
   let nameForm = null; // 'new' | 'rename'
   let dragId = null;
-  let loadCount = 0; // numbers each bank read, so a slow old answer cannot draw over a newer one
+  const begin = latest(); // numbers each bank read, so a slow old answer cannot draw over a newer one
 
   const count = h('span', { class: 'band-count', 'aria-live': 'polite' }, 'Loading...');
   const { el: notice, say } = noteBox('banks-notice');
@@ -78,10 +86,9 @@ export function renderBanksTab(container) {
   // ----- loading -----
 
   async function loadBank() {
-    const mine = loadCount + 1;
-    loadCount = mine;
+    const isNewest = begin();
     const res = await request('GET', `/api/banks/${bankId}`, undefined, { auth: 'admin' });
-    if (mine !== loadCount) return;
+    if (!isNewest()) return;
     if (res.ok && res.data && res.data.bank) bank = res.data.bank;
     else problem(res);
     if (editing !== null && bank && !bank.questions.some((q) => q.id === editing)) {
@@ -172,7 +179,7 @@ export function renderBanksTab(container) {
       return say('That file is not a SpideySense bank.', 'warning');
     }
     fileInput.value = '';
-    const res = await request('POST', '/api/banks/import', parsed, { auth: 'admin' });
+    const res = await request('POST', '/api/banks/import', parsed, { auth: 'admin', timeout: FILE_TIMEOUT_MS });
     if (!res.ok) return say(importProblem(res), 'warning');
     await loadBanks(res.data.bank.id);
     return say(`Imported "${res.data.bank.name}".`);
@@ -181,8 +188,9 @@ export function renderBanksTab(container) {
   const exportButton = h('button', { class: 'btn', type: 'button', 'aria-describedby': 'banks-notice', onClick: async () => {
     say('');
     exportButton.disabled = true;
-    const res = await request('GET', `/api/banks/${bankId}/export`, undefined, { auth: 'admin' });
+    const res = await request('GET', `/api/banks/${bankId}/export`, undefined, { auth: 'admin', timeout: FILE_TIMEOUT_MS });
     exportButton.disabled = false;
+    if (res.error === 'too_large') return say(EXPORT_TOO_LARGE, 'warning');
     if (!res.ok) return problem(res);
     const blob = new Blob([JSON.stringify(res.data, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);

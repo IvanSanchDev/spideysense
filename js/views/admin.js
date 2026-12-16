@@ -7,9 +7,11 @@ import { h, fill, plural, panel, btn, setNote } from '../dom.js';
 import { request } from '../api.js';
 import { getAdminToken, setAdminToken, onAdminChange } from '../store.js';
 import { PIN_MIN, PIN_MAX, EMAIL_MAX } from '../limits.js';
+import { SOMETHING_WRONG } from '../survey-common.js';
 import { renderRosterTab } from './admin-roster.js';
 import { renderBanksTab } from './admin-banks.js';
 import { renderSurveysTab } from './admin-surveys.js';
+import { viewSlot } from '../view-session.js';
 
 export const ADMIN_TABS = ['surveys', 'banks', 'roster'];
 const TAB_KEY = 'spideysense.adminTab';
@@ -46,23 +48,18 @@ function problemNote(res, wrong) {
   if (res.error === 'unauthorized') return wrong;
   if (res.status === 0) return 'Could not reach the server.';
   if (res.error === 'invalid') return `The PIN must be ${PIN_MIN} to ${PIN_MAX} digits.`;
-  return 'Something went wrong. Try again.';
+  return SOMETHING_WRONG;
 }
 
-let active = null; // { alive, unfollow } of the page that shows
+const slot = viewSlot(); // the page that shows (view-session.js)
 
 // Called by the router when the Admin page is left.
 export function stopAdmin() {
-  if (!active) return;
-  active.alive = false;
-  active.unfollow();
-  active = null;
+  slot.stop();
 }
 
 export function renderAdmin() {
-  stopAdmin();
-  const session = { alive: true, unfollow: () => {} };
-  active = session;
+  const session = slot.start();
   const root = h('div', { class: 'page' });
   const show = (...children) => fill(root, h('h1', { class: 'visually-hidden' }, 'Admin'), children);
 
@@ -171,9 +168,9 @@ export function renderAdmin() {
   }
 
   // A sign-out, or a 401 that clears the token, returns to the sign-in panel.
-  session.unfollow = onAdminChange((token) => {
+  session.onStop(onAdminChange((token) => {
     if (session.alive && !token) showSignIn();
-  });
+  }));
   boot();
   return root;
 }

@@ -1,19 +1,24 @@
 // The survey page's Questions panel (spec 6.3). A draft's questions are editable: Add from bank
-// (a bank picker and a checklist), Write a question, Edit, Up, Down, Remove. Every change sends
-// the whole list in one write (PUT), which the Worker only accepts for a draft. Once the survey
-// is open or closed the list is read-only and each question has a Display switch (bars or cloud).
+// (a bank picker and a checklist, where a question already in the survey says "In survey"), Write
+// a question, Edit, Up, Down, Remove. Every change sends the whole list in one write (PUT), which
+// the Worker only accepts for a draft. Once the survey is open or closed the list is read-only and
+// each question has a Display switch (bars or cloud).
 import { h, fill, plural, panel, btn, noteBox } from './dom.js';
 import { confirmAction } from './confirm.js';
 import { questionForm, questionSummary, questionPayload, DISPLAY_LABELS } from './question-editor.js';
 import { MAX_QUESTIONS } from './limits.js';
 import { focusArrow } from './row-controls.js';
 import { problemText } from './survey-common.js';
+import { latest } from './view-session.js';
+
+// A question's text as Add from bank compares it: trimmed, in any case.
+const sameText = (words) => String(words).trim().toLowerCase();
 
 export function questionsPanel(ctx) {
   const { model, call } = ctx;
   let editing = null; // an index in the list, or 'new'
   let picker = null; // { banks, bankId, questions, ticked: Set } while Add from bank is open
-  let loadCount = 0;
+  const begin = latest(); // numbers each bank read, so a slow old answer cannot draw over a newer one
 
   const count = h('span', { class: 'band-count', 'aria-live': 'polite' });
   const { el: notice, say } = noteBox('questions-notice');
@@ -102,14 +107,13 @@ export function questionsPanel(ctx) {
   }
 
   async function loadBank(bankId) {
-    const mine = loadCount + 1;
-    loadCount = mine;
+    const isNewest = begin();
     picker.bankId = bankId;
     picker.questions = null;
     picker.ticked = new Set();
     draw();
     const res = await call('GET', `/api/banks/${bankId}`);
-    if (!ctx.alive() || !picker || mine !== loadCount) return;
+    if (!ctx.alive() || !picker || !isNewest()) return;
     if (res.ok) picker.questions = res.data.bank.questions;
     else say(problemText(res), 'warning');
     draw();
@@ -133,14 +137,23 @@ export function questionsPanel(ctx) {
     if (picker.questions === null) body = h('span', { class: 'note' }, 'Loading...');
     else if (!picker.questions.length) body = h('p', { class: 'note' }, 'No questions in this bank.');
     else {
-      body = h('ul', { class: 'bank-pick' }, picker.questions.map((q) => h('li', { class: 'bank-pick-row' },
-        h('label', { class: 'check' },
-          h('input', { type: 'checkbox', 'aria-label': `Add: ${q.text}`, checked: picker.ticked.has(q.id), onChange: (event) => {
-            if (event.target.checked) picker.ticked.add(q.id);
-            else picker.ticked.delete(q.id);
-            draw();
-          } }),
-          questionSummary(q)))));
+      // A bank question already in the survey (the same text, trimmed, in any case) says so and
+      // cannot be ticked: survey questions are copies with no link back to the bank (spec 8.1).
+      const inSurvey = new Set(model.questions.map((q) => sameText(q.text)));
+      body = h('ul', { class: 'bank-pick' }, picker.questions.map((q) => {
+        const there = inSurvey.has(sameText(q.text));
+        const noteId = `in-survey-${q.id}`;
+        return h('li', { class: 'bank-pick-row' },
+          h('label', { class: 'check' },
+            h('input', { type: 'checkbox', 'aria-label': `Add: ${q.text}`, checked: !there && picker.ticked.has(q.id), disabled: there,
+              'aria-describedby': there ? noteId : undefined, onChange: (event) => {
+                if (event.target.checked) picker.ticked.add(q.id);
+                else picker.ticked.delete(q.id);
+                draw();
+              } }),
+            questionSummary(q),
+            there && h('span', { class: 'note', id: noteId }, 'In survey')));
+      }));
     }
     return fill(pickerBox, h('div', { class: 'row-editor' },
       h('div', { class: 'tools' },
